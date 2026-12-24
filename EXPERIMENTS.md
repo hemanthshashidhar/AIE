@@ -1,0 +1,40 @@
+# Experiment register
+
+## E01 • Does selective checking pay off? | Planned
+
+Start with 30 development questions. Freeze 90 separate held-out questions, 30 per category, before evaluating. Split by template family to avoid near-duplicate leakage. The example cases in this snapshot are development fixtures only.
+
+1. Use a single inexpensive model on a pinned endpoint with fixed decoding and output limits. Record UTC time, model, provider, version if available, Git revision, case hash, task and settings. Never send expected answers to the model.
+2. Compare raw, optimized instructions only, fixed checking and selective checking. Give both checking policies the same tools and maximum of one repair. Randomize arm order per question with a recorded seed. Keep the grader hidden from all repair steps.
+3. Grade arithmetic by exact decimal value and units when requested. Grade constraints with explicit predicates. Grade context against the supplied facts, including unknown answers. Manually review disputed cases blind to the arm.
+4. Count errors and timeouts as failed attempts. Record unknown charges as unknown and stop the run. Track correctness, corrections, regressions, tool failures, total spend including tools and retries, cost per correct task, token counts and median and p95 latency.
+5. Report paired wins, losses and ties. Bootstrap paired differences by task family with 95% intervals. Treat wide intervals as inconclusive. Repeat on another model family before generalizing. Keep a fresh test set after tuning.
+6. Retain selective checking if it improves accuracy at equal spend or lowers spend without sacrificing accuracy within a predeclared tolerance. Set that tolerance and latency cap before seeing held-out results. Compare against a flagship and a published framework separately with matching access to evidence.
+
+## Later evaluations
+
+Add logic, coding, factual knowledge, ambiguity, multi-step planning, long conversations, research and creative writing. Use blinded human rubrics for subjective tasks. Measure unsupported claims separately from unanswered queries. Remove each enhancement individually and repeat using the same inputs.
+
+## Run log
+
+24 Dec 2026 • Offline fixtures only. No model performance results.
+
+24 Dec 2026 • Checkpoint 03 • Synthetic replay only. Missing cost, HTTP 429 and timeout each stopped before the third attempt. Billed malformed text was counted as a failure while preserving its charge. The mock transport exercised no remote model. E01 remains planned.
+
+24 Dec 2026 • Checkpoint 04, code d2beb89 • Offline integration only. Run python experiment.py with seed 24. Across 120 jobs on 30 development tasks, dummy replies required 160 mock attempts. Charges summed to 0.0160 fictional USD. Real spend was zero. No model was evaluated. Missing or mixed-route observations cannot be used to publish a complete paired score. The current mock workflow tests orchestration and accounting only.
+
+24 Dec 2026 • Checkpoint 05, code bddd787 • Fault injection during paired simulation. Unknown billing at attempt three preserved two confirmed charges and the unresolved attempt. No partial score was returned. A billed malformed answer was counted as one failed job across the complete run. Zero external calls.
+
+## E01 v1 precommitment • before any held-out inference
+
+Primary comparison is selective versus fixed, on the same endpoint and identical input set. The 90-item pilot comprises 15 equal families across three categories. Use seed 24 for arm order. Resample whole families within categories 10,000 times using independent seed 7301 and report paired percentile intervals. Report raw and prompt contrasts as exploratory. Count all attempted errors against accuracy. Reject incomplete or mixed-route runs and disclose cost already incurred.
+
+Advance selective checking to replication only if the upper bound of the 95% paired cost-difference interval is below zero, observed spend falls by at least 10%, the lower bound of the paired accuracy difference is at least -2 percentage points, and selective end-to-end p95 is at most 15 seconds. Use nearest-rank latency including repairs. Apply a separate quality gate against raw before claiming enhancement. Require a positive lower 95% bound on accuracy improvement, disclose all extra spend, and replicate on a second family. No flagship comparison follows from E01 alone.
+
+A failure to meet these gates means no adoption claim. Five families per category give limited precision. Treat results as a pilot. No prompt, checker or threshold tuning on held-out responses. If exposed for tuning, retire the split. Zero-priced calls cannot establish a relative dollar saving.
+
+24 Dec 2026 • Checkpoint 06 • Design b41f918, freeze 3b97ba0, analysis 6895464. Verified generation and hand-checked arithmetic keys. The statistical tests use placeholder families, never actual model outputs. The analysis CLI rejects inconsistent manifests. No inference, model quality measurement or spending occurred.
+
+24 Dec 2026 • Checkpoint 07, code ccf095f. 57 tests passed using local HTTP and synthetic provider payloads. Development integration exercised 120 jobs. The local server and dashboard JavaScript handlers passed percentage, note lookup and clear checks via Node with a stub DOM. Chromium was unavailable for visual verification. No live inference or evidence of model quality improvement. No real cost. The live transport cannot be tested here because the host is outside the network allowlist and no local key is configured.
+
+24 December 2026 • Checkpoint 08 • Workbench 0.2. Tests include a 56-case integer-coefficient grid with exact rational answers, invalid citation retries and fallbacks, private profile isolation and failure handling. Remote Wikipedia and OpenRouter responses are simulated. Draft comparison is opt-in and excluded from E01. No live results or model improvement claims.

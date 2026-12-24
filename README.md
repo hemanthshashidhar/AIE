@@ -1,0 +1,95 @@
+# AIE • Adaptive Intelligence Engine
+
+Start with AIE_Tracker.md for status and ROADMAP.md for milestones. EXPERIMENTS.md defines how we measure changes.
+
+## Quick start • local MVP
+
+Extract the ZIP and open a terminal in AIE. On Linux or macOS with Python 3.11+ and venv, run
+
+    bash run.sh
+
+First launch uses pip to install dependencies into .venv. Later starts reuse the environment. Visit http://127.0.0.1:8765 if the browser does not open. Use the percentage and note examples. Stop with Ctrl+C. This build is for a trusted personal computer. Never expose the server publicly.
+
+To use OpenRouter, choose one of these commands. Enter the key in your terminal only when prompted. You can also provide OPENROUTER_API_KEY via your own environment. Never put a key into the dashboard, repository or chat.
+
+    bash run.sh --live
+    bash run.sh --live --benchmark smoke
+
+The first launches the interactive dashboard with an optional raw comparison. The second sends a single development case through four strategies with up to six free requests. It writes redacted records in runs/ and exits. No paid model fallback. Free requests use account quota. Availability and zero-price routing must be verified with your account. Use a dedicated restricted key. If authentication, rate limits or route changes stop the run, check logs before retrying. The workspace used for packaging cannot reach OpenRouter.
+
+By default the first free text model ordered by instruction label and name is used. To specify a route, add --model 'vendor/model:free' --provider 'provider-slug' with valid current IDs. Model responses are capped at 128 tokens. Inputs are sent to the selected remote provider in live mode. Keep private data out of questions. Note excerpts are sent only if enabled. No model text is executed. The comparison checkbox sends the original question even for calculator tasks.
+
+The local engine supports exact decimal calculations, one-variable linear equations and ranked passages. It has no general web crawler, arbitrary code execution or automatic training.
+
+### 0.2 workbench
+
+- Try `Solve 3(x + 4) = 2x + 19`. The solver substitutes the result back into both sides using exact fractions. Integer coefficients, x, parentheses and constant divisors are supported. More complicated syntax may fall through to another route.
+- Open Local memory and save a key like `editor` and value like `VS Code`. Enable profile search and ask “my editor?”. Save the same key to replace it. Choose Forget to delete it. The SQLite file lives in private/notes.sqlite. Profiles group records, they do not authenticate users. Use a trusted single-user machine. No chat history is stored. Entries are never automatically appended to remote prompts.
+- Paste plain text into Reference notes. Ranked overlapping snippets keep source line numbers. If you explicitly enable excerpt sharing, the model may select a literal quote. AIE checks source bounds and exact text, tries once more on invalid JSON or a bad citation, then falls back to source passages. This checks provenance only. Memory matches stay local.
+- Enable Wikipedia search or run `bash run.sh --wiki --ask 'Ada Lovelace'`. This sends up to 240 characters of the question to English Wikipedia even without OpenRouter. Local math skips lookup. Search uses a fixed endpoint, shows source links and does not follow retrieved instructions. It is not a real-time news service.
+- With a live model, choose Compare two drafts or use `bash run.sh --live --review --ask 'Explain a stable sort'`. Two differently prompted drafts use the same model. When they differ a third call selects A, B or abstains. This is experimental, costs quota and cannot independently establish truth. Local tools and evidence take priority. Raw comparison sends an extra request including the original question.
+- E01 is frozen. The new tools are interactive features and have no measured E01 improvement. Remote integrations were tested with simulated responses only. Local retrieval returns source lines. Dashboard format checks are limited and do not establish factual accuracy. The interactive calculator is separate from the frozen E01 experiment. E01 compares raw, instructed, fixed revision and selective revision under the same provider.
+
+## Evaluation and recovery
+
+    bash run.sh --ask '17.5% of 847293 × 36'
+    .venv/bin/python -m unittest
+    .venv/bin/python experiment.py
+
+For the larger live experiments pass --live --benchmark development or --live --benchmark heldout plus explicit --model and --provider. The upper bounds are 180 and 540 requests respectively. Verify quota before starting. Never fit policies on held-out responses. Only the completed held-out run can feed the analysis described below. A zero-cost comparison cannot establish financial savings.
+
+Inspect an attempt log with bash run.sh --audit runs/NAME.jsonl. A start without a terminal event means the request may have reached the provider. Check account usage before starting a new run. The companion .json manifest is atomically replaced after each completed job. Interrupted runs remain incomplete and are excluded from analysis. There is no automatic replay or resume. Reconcile uncertain charges manually. Do not publish logs. A private local run directory is recommended.
+
+## Architecture and decisions • 24 December 2026
+
+Use an API-only model boundary. Keep prompt and grading key separate. One controller will pick the next permitted action using remaining calls, cost, time and check results. Start with direct answers and per-task rules. Keep provider calls separate from independent graders. Later, compare a learned policy to the rules offline before enabling it.
+
+Use Python and JSON until concurrent access or retrieval warrants a database. Keep versioned plain-text tracking for portability. This snapshot includes source files without the Git database.
+
+## Research starting points
+
+- [Adaptive test-time compute](https://arxiv.org/abs/2408.03314) motivates comparing policies at matched budgets.
+- [Self-correction limitations](https://arxiv.org/abs/2310.01798) motivates independent checks.
+- [MaAS](https://arxiv.org/abs/2502.04180) is relevant prior work for per-query workflow selection.
+- [AI Agents That Matter](https://arxiv.org/abs/2407.01502) motivates including cost and reproducibility.
+- [OpenRouter usage accounting](https://openrouter.ai/docs/cookbook/administration/usage-accounting) is the integration reference for metering.
+
+## Token-cost dry run
+
+    python aie.py --estimate 500 1 2
+
+The three example inputs are assumed input tokens per request and fictional input and output prices in USD per million tokens. At 30 cases and 128 output tokens per case the example is $0.02268. This excludes tool charges, fixed fees and other pricing adjustments. It is neither a quote nor a spend cap.
+
+The adapter requires a provider slug and one shared CallLimit for all requests in a run. Its counter limits attempted POST calls within a single process, including failed calls. Disable transport retries. No live usage is authorized. A future runner must independently enforce a spending limit and confirm the returned provider and model.
+
+## Offline baseline replay
+
+    python replay.py complete
+    python replay.py missing
+    python replay.py timeout
+    python replay.py limited
+    python replay.py malformed
+    python replay.py complete --limit 1
+
+Each example injects synthetic responses through HTTPX MockTransport for the first three development cases. A wrong answer counts separately from a request failure. The missing-cost, timeout and HTTP 429 scenarios stop after two attempts. A null total indicates unknown billing. A known zero charge is valid. A malformed answer with a valid cost counts as failed and retains the charge. The known subtotal only covers attempted cases. The case digest identifies the input set.
+
+All amounts in replay reports are fictional. The adapter now retains valid charges on malformed answers. Use --cap 0.001 to try a simulated USD ceiling. The serial runner reserves 0.001 per attempt and stops on an unexpectedly high charge. Real prices and token ceilings still require independent validation. Timing the mock transport cannot establish model latency. Replay commands never enable live inference.
+
+## E01 development rehearsal
+
+    python paired.py
+    python experiment.py
+
+The first command lists case IDs and randomized arm order. The second feeds constant dummy answers through the real adapter using mock HTTP only. It checks accounting, scheduling and grading. Reported outcomes and costs describe the fixtures only. No live switch or credentials are required.
+
+Raw receives the original prompt. The other three arms share an instruction prefix. Fixed always asks for one revision. Selective revises only when a check detects a problem. Checks cover decimal syntax, a narrow percentage expression, some whitespace violations and source substring presence. Passing does not establish factual correctness. The fixed versus selective comparison isolates the decision to request a revision.
+
+Both replay and paired simulation share attempt handling. The CLI prints a redacted JSON ledger. Stopped runs have no summary and return a nonzero exit status. The ledger is in memory until emitted, so it cannot survive a process crash. Verify routing and pricing independently before enabling live inference.
+
+## Frozen pilot and analysis
+
+The E01 v1 dataset has 90 cases across 15 template families, distinct from development prompts. It is intentionally transparent. Never load its keys into a policy or use its outputs to tune the current experiment. These are author-generated questions, so independent replication on a fresh benchmark is required. The narrow percentage checker may not cover new math families. Report coverage after the experiment without changing the frozen policy.
+
+For a completed observed run, use python analysis_e01.py runs/manifest.json. The manifest needs mode "observed", seed 24, the cases_sha256 from paired.plan on the parsed frozen cases, pinned model and provider, and rows in planned order. Each row needs id, arm, model, provider, calls, result (correct, wrong or failed), decimal USD cost as a string, and total elapsed seconds as a number. Sum both attempts for repaired jobs. Unknown charges invalidate the run. The CLI checks consistency but cannot authenticate how a manifest was produced.
+
+No observed manifest exists. Analysis unit tests use placeholder IDs and fictional observations only. The predeclared gates in EXPERIMENTS.md govern interpretation.

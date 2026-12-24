@@ -1,0 +1,110 @@
+"""Local AIE engine. No calls until a live session is explicitly configured."""
+import ast
+import httpx
+from algebra import equation
+from review import deliberate
+from knowledge import local, research, select_quote
+import operator
+import re
+from decimal import Decimal, DecimalException, localcontext
+from time import perf_counter
+
+from workflow import check, run
+
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+       ast.Div: operator.truediv}
+
+
+def calculate(text):
+    """Closed arithmetic grammar. Never evaluate Python source."""
+    expr = text.strip().rstrip("?").lower()
+    expr = re.sub(r"^(?:what is|calculate|compute|solve)\s+", "", expr)
+    expr = re.sub(r"(\d+(?:\.\d+)?)\s*%\s+of\s+", r"(\1/100)*", expr)
+    expr = expr.replace("×", "*").replace("÷", "/").strip()
+    if not re.fullmatch(r"[0-9.()+*/ -]{1,150}", expr):
+        return None
+
+    def visit(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return Decimal(ast.get_source_segment(expr, node))
+        if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+            return OPS[type(node.op)](visit(node.left), visit(node.right))
+        if isinstance(node, ast.UnaryOp) and type(node.op) in (ast.USub, ast.UAdd):
+            return -visit(node.operand) if isinstance(node.op, ast.USub) else visit(node.operand)
+        raise ValueError("Unsupported arithmetic")
+
+    try:
+        tree = ast.parse(expr, mode="eval")
+        if sum(1 for _ in ast.walk(tree)) > 64:
+            return None
+        with localcontext() as ctx:
+            ctx.prec = 40
+            from decimal import Inexact
+            ctx.traps[Inexact] = True
+            answer = visit(tree.body)
+            value = format(answer, "f")
+            return value.rstrip("0").rstrip(".") if "." in value else value
+    except (SyntaxError, DecimalException, ValueError, RecursionError):
+        return None
+
+
+def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False):
+    start = perf_counter()
+    if not question.strip() or len(question) > 4000 or len(notes) > 40000:
+        raise ValueError("Check input size")
+    exact = calculate(question)
+    linear = equation(question) if exact is None else None
+    evidence = []
+    warning = ""
+    if exact is None and linear is None:
+        evidence = local(question, notes, facts or {})
+        if web:
+            try:
+                evidence += research(question)
+            except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError):
+                warning = "Wikipedia unavailable. "
+    if web and session is None and exact is None and not warning and not evidence:
+        warning = "No Wikipedia matches. "
+    result = {"sources": evidence, "calls": 0, "tokens": 0, "raw": None,
+              "cost_usd": "0", "model": None, "provider": None}
+
+    def generate(prompt):
+        reply = session.ask(prompt)
+        result["calls"] += 1
+        result["tokens"] += reply.tokens
+        result.update(model=reply.model, provider=reply.provider)
+        return reply.answer
+
+    if session is not None and compare:
+        result["raw"] = generate(question)
+    if exact is not None:
+        result.update(answer=exact, route="Calculator", check="Computed with exact decimal operations")
+    elif linear is not None:
+        result.update(answer=linear[0], route="Linear solver", check=linear[1])
+    elif evidence:
+        # Local memories never leave the device, even when passage sharing is enabled.
+        sendable = [d for d in evidence if d["kind"] != "memory"]
+        selected = None
+        if session and share and sendable and not any(d["kind"]=="memory" for d in evidence):
+            selected = select_quote(question, sendable, generate)
+        if selected:
+            result.update(answer=selected, route="Source quotation",
+                          check="Text matches the source. Relevance and factual accuracy unverified.")
+        else:
+            result.update(answer="\n".join(d["label"]+" · "+d["text"] for d in evidence),
+                          route="Passage retrieval", check="Matching passages only. No verified answer.")
+    elif session is None or web or notes.strip():
+        result.update(answer="No matching passage or supported exact calculation. Add relevant notes or revise the question.",
+                      route="Clarify", check="No supporting evidence")
+    elif review:
+        answer, status = deliberate(question, generate)
+        result.update(answer=answer, route="Draft comparison", check=status)
+    else:
+        prompt = question
+        answer, calls = run(prompt, "selective", generate)
+        flag = check(prompt, answer)
+        result.update(answer=answer, route="Targeted repair" if calls == 2 else "Model",
+                      check=flag or "No detected format issue. Facts unverified.")
+    result["check"] = warning + result["check"]
+    result["seconds"] = round(perf_counter()-start, 4)
+    return result

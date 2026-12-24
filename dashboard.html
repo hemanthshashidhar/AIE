@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIE · Workbench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d151c;color:#edf3ef;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1060px,92%);margin:auto;padding:28px 0 52px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #30414b;padding-bottom:20px}
+b,small{font:600 12px/1.5 monospace;text-transform:uppercase;letter-spacing:1.5px;color:#83e3c0}
+header strong{font-size:22px;letter-spacing:2px}h1{font-size:clamp(28px,4.6vw,48px);line-height:1.12;letter-spacing:-1.6px;margin:34px 0 8px}
+p,label,summary{color:#b1c0c9;margin:6px 0 16px;font-size:14px}summary{cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:25px 0}
+section{background:#15212b;border:1px solid #2e404e;border-radius:16px;padding:22px;min-width:0}
+textarea{display:block;resize:vertical;width:100%;min-height:100px;background:#0e1820;border:1px solid #425663;border-radius:9px;padding:14px;color:inherit;font:inherit;margin:14px 0;outline-color:#74dfbc}
+button{cursor:pointer;background:#213340;color:#dbe9ed;border:1px solid #3a505e;padding:9px 13px;border-radius:9px;font:600 13px system-ui}
+button:hover{border-color:#80e9c5}button:disabled{opacity:.5}#send{background:#83e3c0;color:#0d211e;font-size:15px;width:100%;padding:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:12px 0 20px}#answer{font-size:21px}
+hr{border:none;border-top:1px solid #32424e;margin:20px 0}#metrics{font:13px/1.8 monospace;color:#95b3ca}
+@media(max-width:740px){.grid{grid-template-columns:1fr}section{padding:16px}}
+input[type=text]{width:100%;padding:10px;margin:4px 0 8px;background:#0e1820;color:inherit;border:1px solid #425663;border-radius:8px}
+#saved div{overflow-wrap:anywhere;padding:8px 0}#saved button{margin-left:8px}a{color:#83e3c0}
+#links a{display:block;margin:5px 0}
+</style>
+<main><header><strong>AIE <small>/ Workbench</small></strong><b id="mode">SESSION_MODE</b></header>
+<h1>Test an answer.</h1><p id="intro">Try exact arithmetic, equations, memory or text search. Use the examples below to start.</p>
+<div class="row"><button id="math">Calculate a percentage</button><button id="linear">Solve an equation</button><button id="doc">Find evidence in notes</button><button id="reset">Clear</button></div>
+<div class="grid"><section><b>01 / Request</b>
+<textarea id="q" aria-label="Question" maxlength="4000">17.5% of 847293 × 36</textarea>
+<details id="details"><summary>Reference notes · optional</summary><textarea id="notes" aria-label="Reference notes" maxlength="40000" placeholder="Paste plain text here"></textarea></details>
+<details id="mem"><summary>Local memory · optional</summary>
+<p>Manual entries only. Stored as plain text on this computer. Clear resets the form. Forget deletes an entry. Profiles organize entries and share device access.</p>
+<label>Profile<input type="text" id="profile" maxlength="32" value="default"></label>
+<label>Key<input type="text" id="key" maxlength="60" placeholder="Operating system"></label>
+<label>Value<input type="text" id="value" maxlength="500" placeholder="Fedora"></label>
+<div class="row"><button id="save">Save or replace</button><button id="list">View saved</button></div>
+<div id="saved" aria-live="polite"></div></details>
+<label><input id="recall" type="checkbox"> Search this profile locally</label><br>
+<label><input id="wiki" type="checkbox"> Send question to English Wikipedia</label><br><br>
+<div id="remote" hidden><label><input id="compare" type="checkbox"> Compare with raw model (one extra call)</label><br>
+<label><input id="review" type="checkbox"> Compare two drafts for general questions (2–3 calls)</label><br>
+<label><input id="share" type="checkbox"> Let model select a quote from notes or Wikipedia</label><p>Questions may leave this device. Avoid private data. Session limit is 12 requests.</p></div>
+<button id="send">Run AIE →</button></section>
+<section aria-live="polite"><b id="route">02 / Result</b><pre id="answer">Ready for a question.</pre><p id="check"></p><div id="links"></div>
+<div id="baseline" hidden><hr><b>Raw response</b><pre id="raw"></pre></div><hr><div id="metrics">Ready · No calls yet</div></section></div>
+<small>Adaptive Intelligence Engine · Local research build</small></main>
+<script>
+const $=id=>document.getElementById(id), live=$("mode").textContent!=="Offline";
+$("remote").hidden=!live;
+if(live)$("intro").textContent="Compare tool-assisted answers with a free remote model. Responses may contain mistakes.";
+async function memory(name="",value=null){
+ const profile=$("profile").value;
+ try{
+ const res=await fetch("/memory",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({profile,name,value})});
+ const data=await res.json();
+ if(profile!==$("profile").value)return;
+ if(!res.ok)throw Error(data.detail||"Memory unavailable");
+ $("saved").textContent=Object.keys(data).length?"":"No entries";
+ for(const [key,val] of Object.entries(data)){
+ const el=document.createElement("div"),btn=document.createElement("button");
+ el.textContent=key+" · "+val;btn.textContent="Forget";
+ btn.onclick=()=>{if(confirm("Forget "+key+"?"))memory(key)};
+ el.append(btn);$("saved").append(el)}
+ if(value!==null){$("key").value="";$("value").value=""}
+ }catch(e){$("saved").textContent=e.message}
+}
+$("save").onclick=()=>memory($("key").value,$("value").value);
+$("list").onclick=()=>memory();
+$("profile").oninput=()=>{$("saved").textContent="";$("recall").checked=false};
+function clear(){$("saved").textContent="";$("links").textContent="";$("mem").open=false;$("key").value="";$("value").value="";$("wiki").checked=false;$("recall").checked=false;for(const id of ["notes","q","answer","check","raw","metrics"])$(id).value!==undefined?$(id).value="":$(id).textContent="";$("route").textContent="02 / Result";$("baseline").hidden=true;$("details").open=false;$("share").checked=false;$("review").checked=false;$("compare").checked=false}
+$("reset").onclick=clear;
+$("math").onclick=()=>{clear();$("q").value="17.5% of 847293 × 36"};
+$("linear").onclick=()=>{clear();$("q").value="Solve 3(x + 4) = 2x + 19"};
+$("doc").onclick=()=>{clear();$("details").open=true;$("q").value="How many tickets remain?";$("notes").value="The train departs at noon.\nOnly 7 tickets remain for Friday."};
+$("send").onclick=async()=>{
+for(const b of document.querySelectorAll("button"))b.disabled=true;
+$("links").textContent="";$("answer").textContent="Working…";$("baseline").hidden=true;$("check").textContent="";$("metrics").textContent="";
+try{const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({question:$("q").value,notes:$("notes").value,compare:$("compare").checked,share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
+const r=await res.json();if(!res.ok)throw Error(typeof r.detail==="string"?r.detail:"Check your question.");
+for(const id of ["answer","route","check","raw"])$(id).textContent=r[id]||"";
+$("baseline").hidden=r.raw===null;
+for(const src of r.sources){if(src.kind==="wiki"){
+ const a=document.createElement("a");a.href=src.url;a.textContent="Wikipedia · "+src.label;a.target="_blank";a.rel="noopener noreferrer";$("links").append(a);
+}}
+$("metrics").textContent=[r.model||"Local",r.calls+" calls",r.tokens+" tokens",r.seconds+" s","$"+r.cost_usd].join("  ·  ");
+}catch(e){$("route").textContent="Stopped";$("answer").textContent=e.message}
+finally{for(const b of document.querySelectorAll("button"))b.disabled=false}
+};
+</script></html>

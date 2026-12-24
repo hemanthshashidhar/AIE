@@ -1,0 +1,632 @@
+[
+  {
+    "id": "H01",
+    "category": "math",
+    "family": "gcd",
+    "prompt": "Find the greatest common divisor of 14 and 21. Return only a plain decimal number without units or grouping separators.",
+    "expected": "7"
+  },
+  {
+    "id": "H02",
+    "category": "math",
+    "family": "pairs",
+    "prompt": "How many distinct unordered pairs can be selected from 14 distinct cards? Return only a plain decimal number without units or grouping separators.",
+    "expected": "91"
+  },
+  {
+    "id": "H03",
+    "category": "math",
+    "family": "linear",
+    "prompt": "Solve for t given 2t + 14 = 8. Return only a plain decimal number without units or grouping separators.",
+    "expected": "-3"
+  },
+  {
+    "id": "H04",
+    "category": "math",
+    "family": "scale",
+    "prompt": "A map has scale 1:1000. What actual distance in metres does 21 cm represent? Return only a plain decimal number without units or grouping separators.",
+    "expected": "210"
+  },
+  {
+    "id": "H05",
+    "category": "math",
+    "family": "walk",
+    "prompt": "Starting at position 14, move left 21 steps and right 2 steps. Each step is one unit. What is the final coordinate? Return only a plain decimal number without units or grouping separators.",
+    "expected": "-5"
+  },
+  {
+    "id": "H06",
+    "category": "math",
+    "family": "gcd",
+    "prompt": "Find the greatest common divisor of 32 and 20. Return only a plain decimal number without units or grouping separators.",
+    "expected": "4"
+  },
+  {
+    "id": "H07",
+    "category": "math",
+    "family": "pairs",
+    "prompt": "How many distinct unordered pairs can be selected from 32 distinct cards? Return only a plain decimal number without units or grouping separators.",
+    "expected": "496"
+  },
+  {
+    "id": "H08",
+    "category": "math",
+    "family": "linear",
+    "prompt": "Solve for t given 3t + 32 = 26. Return only a plain decimal number without units or grouping separators.",
+    "expected": "-2"
+  },
+  {
+    "id": "H09",
+    "category": "math",
+    "family": "scale",
+    "prompt": "A map has scale 1:2000. What actual distance in metres does 20 cm represent? Return only a plain decimal number without units or grouping separators.",
+    "expected": "400"
+  },
+  {
+    "id": "H10",
+    "category": "math",
+    "family": "walk",
+    "prompt": "Starting at position 32, move left 20 steps and right 3 steps. Each step is one unit. What is the final coordinate? Return only a plain decimal number without units or grouping separators.",
+    "expected": "15"
+  },
+  {
+    "id": "H11",
+    "category": "math",
+    "family": "gcd",
+    "prompt": "Find the greatest common divisor of 45 and 27. Return only a plain decimal number without units or grouping separators.",
+    "expected": "9"
+  },
+  {
+    "id": "H12",
+    "category": "math",
+    "family": "pairs",
+    "prompt": "How many distinct unordered pairs can be selected from 45 distinct cards? Return only a plain decimal number without units or grouping separators.",
+    "expected": "990"
+  },
+  {
+    "id": "H13",
+    "category": "math",
+    "family": "linear",
+    "prompt": "Solve for t given 4t + 45 = 41. Return only a plain decimal number without units or grouping separators.",
+    "expected": "-1"
+  },
+  {
+    "id": "H14",
+    "category": "math",
+    "family": "scale",
+    "prompt": "A map has scale 1:3000. What actual distance in metres does 27 cm represent? Return only a plain decimal number without units or grouping separators.",
+    "expected": "810"
+  },
+  {
+    "id": "H15",
+    "category": "math",
+    "family": "walk",
+    "prompt": "Starting at position 45, move left 27 steps and right 4 steps. Each step is one unit. What is the final coordinate? Return only a plain decimal number without units or grouping separators.",
+    "expected": "22"
+  },
+  {
+    "id": "H16",
+    "category": "math",
+    "family": "gcd",
+    "prompt": "Find the greatest common divisor of 25 and 49. Return only a plain decimal number without units or grouping separators.",
+    "expected": "1"
+  },
+  {
+    "id": "H17",
+    "category": "math",
+    "family": "pairs",
+    "prompt": "How many distinct unordered pairs can be selected from 25 distinct cards? Return only a plain decimal number without units or grouping separators.",
+    "expected": "300"
+  },
+  {
+    "id": "H18",
+    "category": "math",
+    "family": "linear",
+    "prompt": "Solve for t given 5t + 25 = 25. Return only a plain decimal number without units or grouping separators.",
+    "expected": "0"
+  },
+  {
+    "id": "H19",
+    "category": "math",
+    "family": "scale",
+    "prompt": "A map has scale 1:4000. What actual distance in metres does 49 cm represent? Return only a plain decimal number without units or grouping separators.",
+    "expected": "1960"
+  },
+  {
+    "id": "H20",
+    "category": "math",
+    "family": "walk",
+    "prompt": "Starting at position 25, move left 49 steps and right 5 steps. Each step is one unit. What is the final coordinate? Return only a plain decimal number without units or grouping separators.",
+    "expected": "-19"
+  },
+  {
+    "id": "H21",
+    "category": "math",
+    "family": "gcd",
+    "prompt": "Find the greatest common divisor of 42 and 56. Return only a plain decimal number without units or grouping separators.",
+    "expected": "14"
+  },
+  {
+    "id": "H22",
+    "category": "math",
+    "family": "pairs",
+    "prompt": "How many distinct unordered pairs can be selected from 42 distinct cards? Return only a plain decimal number without units or grouping separators.",
+    "expected": "861"
+  },
+  {
+    "id": "H23",
+    "category": "math",
+    "family": "linear",
+    "prompt": "Solve for t given 6t + 42 = 48. Return only a plain decimal number without units or grouping separators.",
+    "expected": "1"
+  },
+  {
+    "id": "H24",
+    "category": "math",
+    "family": "scale",
+    "prompt": "A map has scale 1:5000. What actual distance in metres does 56 cm represent? Return only a plain decimal number without units or grouping separators.",
+    "expected": "2800"
+  },
+  {
+    "id": "H25",
+    "category": "math",
+    "family": "walk",
+    "prompt": "Starting at position 42, move left 56 steps and right 6 steps. Each step is one unit. What is the final coordinate? Return only a plain decimal number without units or grouping separators.",
+    "expected": "-8"
+  },
+  {
+    "id": "H26",
+    "category": "math",
+    "family": "gcd",
+    "prompt": "Find the greatest common divisor of 72 and 54. Return only a plain decimal number without units or grouping separators.",
+    "expected": "18"
+  },
+  {
+    "id": "H27",
+    "category": "math",
+    "family": "pairs",
+    "prompt": "How many distinct unordered pairs can be selected from 72 distinct cards? Return only a plain decimal number without units or grouping separators.",
+    "expected": "2556"
+  },
+  {
+    "id": "H28",
+    "category": "math",
+    "family": "linear",
+    "prompt": "Solve for t given 7t + 72 = 86. Return only a plain decimal number without units or grouping separators.",
+    "expected": "2"
+  },
+  {
+    "id": "H29",
+    "category": "math",
+    "family": "scale",
+    "prompt": "A map has scale 1:6000. What actual distance in metres does 54 cm represent? Return only a plain decimal number without units or grouping separators.",
+    "expected": "3240"
+  },
+  {
+    "id": "H30",
+    "category": "math",
+    "family": "walk",
+    "prompt": "Starting at position 72, move left 54 steps and right 7 steps. Each step is one unit. What is the final coordinate? Return only a plain decimal number without units or grouping separators.",
+    "expected": "25"
+  },
+  {
+    "id": "H31",
+    "category": "format",
+    "family": "dedup",
+    "prompt": "Keep only the first occurrence of each letter in 'pepper', preserving order. Output only the result without quotes or extra whitespace.",
+    "expected": "per"
+  },
+  {
+    "id": "H32",
+    "category": "format",
+    "family": "rotation",
+    "prompt": "Move the first two letters of 'pepper' to the end in their original order. Output only the result without quotes or extra whitespace.",
+    "expected": "pperpe"
+  },
+  {
+    "id": "H33",
+    "category": "format",
+    "family": "mask",
+    "prompt": "In 'pepper', replace every occurrence of its first letter with *. Output only the result without quotes or extra whitespace.",
+    "expected": "*e**er"
+  },
+  {
+    "id": "H34",
+    "category": "format",
+    "family": "brackets",
+    "prompt": "Wrap each character of 'pepper' in square brackets with no separators. Output only the result without quotes or extra whitespace.",
+    "expected": "[p][e][p][p][e][r]"
+  },
+  {
+    "id": "H35",
+    "category": "format",
+    "family": "alternate",
+    "prompt": "From 'pepper' take letters at positions 1, 3, 5 and so on, counting from 1. Concatenate without spaces. Output only the result without quotes or extra whitespace.",
+    "expected": "ppe"
+  },
+  {
+    "id": "H36",
+    "category": "format",
+    "family": "dedup",
+    "prompt": "Keep only the first occurrence of each letter in 'cocoa', preserving order. Output only the result without quotes or extra whitespace.",
+    "expected": "coa"
+  },
+  {
+    "id": "H37",
+    "category": "format",
+    "family": "rotation",
+    "prompt": "Move the first two letters of 'cocoa' to the end in their original order. Output only the result without quotes or extra whitespace.",
+    "expected": "coaco"
+  },
+  {
+    "id": "H38",
+    "category": "format",
+    "family": "mask",
+    "prompt": "In 'cocoa', replace every occurrence of its first letter with *. Output only the result without quotes or extra whitespace.",
+    "expected": "*o*oa"
+  },
+  {
+    "id": "H39",
+    "category": "format",
+    "family": "brackets",
+    "prompt": "Wrap each character of 'cocoa' in square brackets with no separators. Output only the result without quotes or extra whitespace.",
+    "expected": "[c][o][c][o][a]"
+  },
+  {
+    "id": "H40",
+    "category": "format",
+    "family": "alternate",
+    "prompt": "From 'cocoa' take letters at positions 1, 3, 5 and so on, counting from 1. Concatenate without spaces. Output only the result without quotes or extra whitespace.",
+    "expected": "cca"
+  },
+  {
+    "id": "H41",
+    "category": "format",
+    "family": "dedup",
+    "prompt": "Keep only the first occurrence of each letter in 'banana', preserving order. Output only the result without quotes or extra whitespace.",
+    "expected": "ban"
+  },
+  {
+    "id": "H42",
+    "category": "format",
+    "family": "rotation",
+    "prompt": "Move the first two letters of 'banana' to the end in their original order. Output only the result without quotes or extra whitespace.",
+    "expected": "nanaba"
+  },
+  {
+    "id": "H43",
+    "category": "format",
+    "family": "mask",
+    "prompt": "In 'banana', replace every occurrence of its first letter with *. Output only the result without quotes or extra whitespace.",
+    "expected": "*anana"
+  },
+  {
+    "id": "H44",
+    "category": "format",
+    "family": "brackets",
+    "prompt": "Wrap each character of 'banana' in square brackets with no separators. Output only the result without quotes or extra whitespace.",
+    "expected": "[b][a][n][a][n][a]"
+  },
+  {
+    "id": "H45",
+    "category": "format",
+    "family": "alternate",
+    "prompt": "From 'banana' take letters at positions 1, 3, 5 and so on, counting from 1. Concatenate without spaces. Output only the result without quotes or extra whitespace.",
+    "expected": "bnn"
+  },
+  {
+    "id": "H46",
+    "category": "format",
+    "family": "dedup",
+    "prompt": "Keep only the first occurrence of each letter in 'radar', preserving order. Output only the result without quotes or extra whitespace.",
+    "expected": "rad"
+  },
+  {
+    "id": "H47",
+    "category": "format",
+    "family": "rotation",
+    "prompt": "Move the first two letters of 'radar' to the end in their original order. Output only the result without quotes or extra whitespace.",
+    "expected": "darra"
+  },
+  {
+    "id": "H48",
+    "category": "format",
+    "family": "mask",
+    "prompt": "In 'radar', replace every occurrence of its first letter with *. Output only the result without quotes or extra whitespace.",
+    "expected": "*ada*"
+  },
+  {
+    "id": "H49",
+    "category": "format",
+    "family": "brackets",
+    "prompt": "Wrap each character of 'radar' in square brackets with no separators. Output only the result without quotes or extra whitespace.",
+    "expected": "[r][a][d][a][r]"
+  },
+  {
+    "id": "H50",
+    "category": "format",
+    "family": "alternate",
+    "prompt": "From 'radar' take letters at positions 1, 3, 5 and so on, counting from 1. Concatenate without spaces. Output only the result without quotes or extra whitespace.",
+    "expected": "rdr"
+  },
+  {
+    "id": "H51",
+    "category": "format",
+    "family": "dedup",
+    "prompt": "Keep only the first occurrence of each letter in 'tattoo', preserving order. Output only the result without quotes or extra whitespace.",
+    "expected": "tao"
+  },
+  {
+    "id": "H52",
+    "category": "format",
+    "family": "rotation",
+    "prompt": "Move the first two letters of 'tattoo' to the end in their original order. Output only the result without quotes or extra whitespace.",
+    "expected": "ttoota"
+  },
+  {
+    "id": "H53",
+    "category": "format",
+    "family": "mask",
+    "prompt": "In 'tattoo', replace every occurrence of its first letter with *. Output only the result without quotes or extra whitespace.",
+    "expected": "*a**oo"
+  },
+  {
+    "id": "H54",
+    "category": "format",
+    "family": "brackets",
+    "prompt": "Wrap each character of 'tattoo' in square brackets with no separators. Output only the result without quotes or extra whitespace.",
+    "expected": "[t][a][t][t][o][o]"
+  },
+  {
+    "id": "H55",
+    "category": "format",
+    "family": "alternate",
+    "prompt": "From 'tattoo' take letters at positions 1, 3, 5 and so on, counting from 1. Concatenate without spaces. Output only the result without quotes or extra whitespace.",
+    "expected": "tto"
+  },
+  {
+    "id": "H56",
+    "category": "format",
+    "family": "dedup",
+    "prompt": "Keep only the first occurrence of each letter in 'level', preserving order. Output only the result without quotes or extra whitespace.",
+    "expected": "lev"
+  },
+  {
+    "id": "H57",
+    "category": "format",
+    "family": "rotation",
+    "prompt": "Move the first two letters of 'level' to the end in their original order. Output only the result without quotes or extra whitespace.",
+    "expected": "velle"
+  },
+  {
+    "id": "H58",
+    "category": "format",
+    "family": "mask",
+    "prompt": "In 'level', replace every occurrence of its first letter with *. Output only the result without quotes or extra whitespace.",
+    "expected": "*eve*"
+  },
+  {
+    "id": "H59",
+    "category": "format",
+    "family": "brackets",
+    "prompt": "Wrap each character of 'level' in square brackets with no separators. Output only the result without quotes or extra whitespace.",
+    "expected": "[l][e][v][e][l]"
+  },
+  {
+    "id": "H60",
+    "category": "format",
+    "family": "alternate",
+    "prompt": "From 'level' take letters at positions 1, 3, 5 and so on, counting from 1. Concatenate without spaces. Output only the result without quotes or extra whitespace.",
+    "expected": "lvl"
+  },
+  {
+    "id": "H61",
+    "category": "context",
+    "family": "ordering",
+    "prompt": "Oak finished after Pine. Elm finished after Oak. Who finished second among the three? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Oak"
+  },
+  {
+    "id": "H62",
+    "category": "context",
+    "family": "exclusion",
+    "prompt": "The only candidates are Elm, Pine and Oak. Both Oak and Elm withdrew. Which candidate remains? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Pine"
+  },
+  {
+    "id": "H63",
+    "category": "context",
+    "family": "intersection",
+    "prompt": "Group X contains Oak and Elm. Group Y contains Elm and Pine. Which member is in both? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Elm"
+  },
+  {
+    "id": "H64",
+    "category": "context",
+    "family": "alias",
+    "prompt": "The callsign for Pine is Oak. The callsign for Oak is Elm. Which entity has callsign Oak? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Pine"
+  },
+  {
+    "id": "H65",
+    "category": "context",
+    "family": "partial_order",
+    "prompt": "Oak scored more than Pine. Elm also scored more than Pine. Who scored more between Oak and Elm? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "id": "H66",
+    "category": "context",
+    "family": "ordering",
+    "prompt": "Kite finished after Gull. Wren finished after Kite. Who finished second among the three? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Kite"
+  },
+  {
+    "id": "H67",
+    "category": "context",
+    "family": "exclusion",
+    "prompt": "The only candidates are Wren, Gull and Kite. Both Kite and Wren withdrew. Which candidate remains? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Gull"
+  },
+  {
+    "id": "H68",
+    "category": "context",
+    "family": "intersection",
+    "prompt": "Group X contains Kite and Wren. Group Y contains Wren and Gull. Which member is in both? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Wren"
+  },
+  {
+    "id": "H69",
+    "category": "context",
+    "family": "alias",
+    "prompt": "The callsign for Gull is Kite. The callsign for Kite is Wren. Which entity has callsign Kite? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Gull"
+  },
+  {
+    "id": "H70",
+    "category": "context",
+    "family": "partial_order",
+    "prompt": "Kite scored more than Gull. Wren also scored more than Gull. Who scored more between Kite and Wren? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "id": "H71",
+    "category": "context",
+    "family": "ordering",
+    "prompt": "Mars finished after Earth. Venus finished after Mars. Who finished second among the three? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Mars"
+  },
+  {
+    "id": "H72",
+    "category": "context",
+    "family": "exclusion",
+    "prompt": "The only candidates are Venus, Earth and Mars. Both Mars and Venus withdrew. Which candidate remains? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Earth"
+  },
+  {
+    "id": "H73",
+    "category": "context",
+    "family": "intersection",
+    "prompt": "Group X contains Mars and Venus. Group Y contains Venus and Earth. Which member is in both? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Venus"
+  },
+  {
+    "id": "H74",
+    "category": "context",
+    "family": "alias",
+    "prompt": "The callsign for Earth is Mars. The callsign for Mars is Venus. Which entity has callsign Mars? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Earth"
+  },
+  {
+    "id": "H75",
+    "category": "context",
+    "family": "partial_order",
+    "prompt": "Mars scored more than Earth. Venus also scored more than Earth. Who scored more between Mars and Venus? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "id": "H76",
+    "category": "context",
+    "family": "ordering",
+    "prompt": "Ruby finished after Pearl. Opal finished after Ruby. Who finished second among the three? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Ruby"
+  },
+  {
+    "id": "H77",
+    "category": "context",
+    "family": "exclusion",
+    "prompt": "The only candidates are Opal, Pearl and Ruby. Both Ruby and Opal withdrew. Which candidate remains? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Pearl"
+  },
+  {
+    "id": "H78",
+    "category": "context",
+    "family": "intersection",
+    "prompt": "Group X contains Ruby and Opal. Group Y contains Opal and Pearl. Which member is in both? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Opal"
+  },
+  {
+    "id": "H79",
+    "category": "context",
+    "family": "alias",
+    "prompt": "The callsign for Pearl is Ruby. The callsign for Ruby is Opal. Which entity has callsign Ruby? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Pearl"
+  },
+  {
+    "id": "H80",
+    "category": "context",
+    "family": "partial_order",
+    "prompt": "Ruby scored more than Pearl. Opal also scored more than Pearl. Who scored more between Ruby and Opal? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "id": "H81",
+    "category": "context",
+    "family": "ordering",
+    "prompt": "Cedar finished after Ash. Birch finished after Cedar. Who finished second among the three? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Cedar"
+  },
+  {
+    "id": "H82",
+    "category": "context",
+    "family": "exclusion",
+    "prompt": "The only candidates are Birch, Ash and Cedar. Both Cedar and Birch withdrew. Which candidate remains? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Ash"
+  },
+  {
+    "id": "H83",
+    "category": "context",
+    "family": "intersection",
+    "prompt": "Group X contains Cedar and Birch. Group Y contains Birch and Ash. Which member is in both? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Birch"
+  },
+  {
+    "id": "H84",
+    "category": "context",
+    "family": "alias",
+    "prompt": "The callsign for Ash is Cedar. The callsign for Cedar is Birch. Which entity has callsign Cedar? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Ash"
+  },
+  {
+    "id": "H85",
+    "category": "context",
+    "family": "partial_order",
+    "prompt": "Cedar scored more than Ash. Birch also scored more than Ash. Who scored more between Cedar and Birch? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "id": "H86",
+    "category": "context",
+    "family": "ordering",
+    "prompt": "Lime finished after Plum. Fig finished after Lime. Who finished second among the three? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Lime"
+  },
+  {
+    "id": "H87",
+    "category": "context",
+    "family": "exclusion",
+    "prompt": "The only candidates are Fig, Plum and Lime. Both Lime and Fig withdrew. Which candidate remains? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Plum"
+  },
+  {
+    "id": "H88",
+    "category": "context",
+    "family": "intersection",
+    "prompt": "Group X contains Lime and Fig. Group Y contains Fig and Plum. Which member is in both? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Fig"
+  },
+  {
+    "id": "H89",
+    "category": "context",
+    "family": "alias",
+    "prompt": "The callsign for Plum is Lime. The callsign for Lime is Fig. Which entity has callsign Lime? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Plum"
+  },
+  {
+    "id": "H90",
+    "category": "context",
+    "family": "partial_order",
+    "prompt": "Lime scored more than Plum. Fig also scored more than Plum. Who scored more between Lime and Fig? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "UNKNOWN"
+  }
+]

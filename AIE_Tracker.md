@@ -1,0 +1,41 @@
+# Adaptive Intelligence Engine | Project tracker
+
+**24 December 2026 · Checkpoint 08 · Workbench 0.2 ready for local testing**
+
+The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
+
+**Question** — Can a small API model answer more tasks correctly when software selectively checks its work? First measure gains with the same model. Measure stronger-model escalation separately.
+
+## Current sprint
+
+| ID | Work | State | Evidence or completion test |
+|---|---|---|---|
+| 01 | Scope and experiment design | Done | ROADMAP.md and EXPERIMENTS.md |
+| 02 | Offline grading and provider adapter | Done offline | Run python -m unittest -v from the project root |
+| 03 | Development pilot | Done | 30 cases in dev.json, 10 per category. Unique prompts and arithmetic keys checked |
+| 03b | Offline preflight | Done offline | Token estimate, single-provider request filter and per-run attempt ceiling tested with mock HTTP |
+| 03c | Baseline replay | Done offline | Five synthetic scenarios plus limits and mismatched routes. Unknown charges stop execution |
+| 03d | Cost control | Done offline | Billed malformed answers preserved. Synthetic admission limit and unexpected charges tested |
+| 03e | Four-arm rehearsal | Done offline | 30 development cases, 120 jobs, 160 simulated attempts. No quality claim |
+| 03f | Shared failure accounting | Done offline | Timeout and missing charge retain the partial ledger and suppress scores. Billed malformed replies count as failures |
+| 03g | Frozen pilot | Done offline | 90 distinct cases across 15 families. Predeclared gates in EXPERIMENTS.md |
+| 03h | Evaluation | Done offline | Cluster bootstrap, execution order, call count and provider checks on synthetic records |
+| 03i | Local MVP | Passed offline | Dashboard, CLI, FastAPI, arithmetic and notes. API responses simulated |
+| 03j | Attempt audit | Passed offline | Synced journal, atomic manifest, interruption detection and fail-closed checks |
+| 03k | Memory and retrieval | Done offline | SQLite create, recall, replacement and deletion. Wikipedia adapter tested with simulated results |
+| 03l | Verification and routing | Done offline | Exact linear substitution, literal quotation validation and optional same-model draft comparison |
+| 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
+| 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
+| 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
+
+**Next session** — Read AGENTS.md. Validate the archive and run the free smoke benchmark on an authorized machine with OpenRouter access. Keep the held-out split untouched until route and quota are confirmed. No private prompts or secrets in fixtures.
+
+## Results
+
+24 December 2026 • 03k and 03l complete. 74 offline tests passed on Python 3.12. No live requests. API spend $0. No measured accuracy, savings or latency yet. A call ceiling does not enforce a monetary limit. Fixture results test the software only.
+
+25 December 2026 • Prepared Workbench 0.2 for the initial public commit on `main`. The sandboxed run stalled at `test_memory_http`. All 74 offline tests passed on Python 3.14.10 on rerun outside the sandbox. Starlette warned about deprecated HTTPX test client support. No live inference or API spend. Item 04 remains pending endpoint access and spending approval. Next, confirm the free route and quota before the smoke benchmark.
+
+## Update rule
+
+After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Keep the tracker in the project and the standalone copy in sync.

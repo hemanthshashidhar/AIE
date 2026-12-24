@@ -1,0 +1,182 @@
+[
+  {
+    "id": "D01",
+    "category": "math",
+    "prompt": "17.5% of 847293, then multiply by 36. Return only a plain decimal number without units or grouping separators.",
+    "expected": "5337945.9"
+  },
+  {
+    "id": "D02",
+    "category": "math",
+    "prompt": "The change from 500 after paying 3 times 79.5. Return only a plain decimal number without units or grouping separators.",
+    "expected": "261.5"
+  },
+  {
+    "id": "D03",
+    "category": "math",
+    "prompt": "The mean of -8, 3, 12, 15. Return only a plain decimal number without units or grouping separators.",
+    "expected": "5.5"
+  },
+  {
+    "id": "D04",
+    "category": "math",
+    "prompt": "Minutes between 23:48 and 00:17 the following day. Return only a plain decimal number without units or grouping separators.",
+    "expected": "29"
+  },
+  {
+    "id": "D05",
+    "category": "math",
+    "prompt": "The area of a triangle with base 13 and perpendicular height 7. Return only a plain decimal number without units or grouping separators.",
+    "expected": "45.5"
+  },
+  {
+    "id": "D06",
+    "category": "math",
+    "prompt": "The remainder when 913 is divided by 17. Return only a plain decimal number without units or grouping separators.",
+    "expected": "12"
+  },
+  {
+    "id": "D07",
+    "category": "math",
+    "prompt": "The price after successive discounts of 20% and 10% on 750. Return only a plain decimal number without units or grouping separators.",
+    "expected": "540"
+  },
+  {
+    "id": "D08",
+    "category": "math",
+    "prompt": "The smallest integer strictly greater than -4.1. Return only a plain decimal number without units or grouping separators.",
+    "expected": "-4"
+  },
+  {
+    "id": "D09",
+    "category": "math",
+    "prompt": "3/8 plus 0.125. Return only a plain decimal number without units or grouping separators.",
+    "expected": "0.5"
+  },
+  {
+    "id": "D10",
+    "category": "math",
+    "prompt": "The number of full boxes of 12 that can be filled from 143 pens. Return only a plain decimal number without units or grouping separators.",
+    "expected": "11"
+  },
+  {
+    "id": "D11",
+    "category": "format",
+    "prompt": "Uppercase 'blue sky' and replace the space with an underscore. Output only the result without quotes or extra whitespace.",
+    "expected": "BLUE_SKY"
+  },
+  {
+    "id": "D12",
+    "category": "format",
+    "prompt": "Sort 11, 3, 2 numerically ascending and join with commas without spaces. Output only the result without quotes or extra whitespace.",
+    "expected": "2,3,11"
+  },
+  {
+    "id": "D13",
+    "category": "format",
+    "prompt": "Write the integer 42 padded on the left with zeros to width five. Output only the result without quotes or extra whitespace.",
+    "expected": "00042"
+  },
+  {
+    "id": "D14",
+    "category": "format",
+    "prompt": "Reverse the characters in 'Ab9!'. Output only the result without quotes or extra whitespace.",
+    "expected": "!9bA"
+  },
+  {
+    "id": "D15",
+    "category": "format",
+    "prompt": "Take the first letters of Adaptive Intelligence Engine in uppercase. Output only the result without quotes or extra whitespace.",
+    "expected": "AIE"
+  },
+  {
+    "id": "D16",
+    "category": "format",
+    "prompt": "Write red then green in lowercase on separate lines. Output only the result without quotes or extra whitespace.",
+    "expected": "red\ngreen"
+  },
+  {
+    "id": "D17",
+    "category": "format",
+    "prompt": "Return the lowercase vowels in 'computer' in order without separators. Output only the result without quotes or extra whitespace.",
+    "expected": "oue"
+  },
+  {
+    "id": "D18",
+    "category": "format",
+    "prompt": "Convert 24 December 2026 to YYYY-MM-DD. Output only the result without quotes or extra whitespace.",
+    "expected": "2026-12-24"
+  },
+  {
+    "id": "D19",
+    "category": "format",
+    "prompt": "Repeat 'Go' three times separated by a single hyphen. Output only the result without quotes or extra whitespace.",
+    "expected": "Go-Go-Go"
+  },
+  {
+    "id": "D20",
+    "category": "format",
+    "prompt": "Extract just the digits from 'B2c01' in order without separators. Output only the result without quotes or extra whitespace.",
+    "expected": "201"
+  },
+  {
+    "id": "D21",
+    "category": "context",
+    "prompt": "Anu chose red. Ravi chose blue. Which color did Anu choose? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "red"
+  },
+  {
+    "id": "D22",
+    "category": "context",
+    "prompt": "Room B was booked, then replaced by room D. Give the current room letter. Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "D"
+  },
+  {
+    "id": "D23",
+    "category": "context",
+    "prompt": "Isha travels by train. What is her destination? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "id": "D24",
+    "category": "context",
+    "prompt": "Box 7 holds a ring. The ring is moved to box 2. Give its current box number. Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "2"
+  },
+  {
+    "id": "D25",
+    "category": "context",
+    "prompt": "The team meets every Friday except this week when it meets on Monday. Which day this week? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Monday"
+  },
+  {
+    "id": "D26",
+    "category": "context",
+    "prompt": "Nila manages Omar. Omar manages Tia. Who directly manages Tia? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "Omar"
+  },
+  {
+    "id": "D27",
+    "category": "context",
+    "prompt": "Ticket F4 is open. Ticket F5 is closed. What is the state of F4? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "open"
+  },
+  {
+    "id": "D28",
+    "category": "context",
+    "prompt": "The only recorded value is the minimum, 14. Give the maximum. Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "id": "D29",
+    "category": "context",
+    "prompt": "A rose is in the vase. A lily is beside the vase. Which flower is inside it? Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "rose"
+  },
+  {
+    "id": "D30",
+    "category": "context",
+    "prompt": "The event starts at 14:30 and ends at 17:00. Give the start time as HH:MM. Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    "expected": "14:30"
+  }
+]
