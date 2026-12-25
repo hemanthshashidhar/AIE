@@ -20,6 +20,11 @@ input[type=text]{width:100%;padding:10px;margin:4px 0 8px;background:#0e1820;col
 #links a{display:block;margin:5px 0}
 #csvFile{max-width:100%;margin-bottom:10px;color:#c3d3dc}
 #attachment{color:#83e3c0;overflow-wrap:anywhere}#budget{background:#0e1820;color:#edf3ef;padding:6px;border-radius:6px}
+#report{margin-bottom:22px}#report summary{font-size:17px;margin:0;color:#edf3ef}
+#results{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #32424e}
+td:first-child,th:first-child{text-align:left;color:#83e3c0}
+#fileStatus{overflow-wrap:anywhere;margin-top:12px}#runFile{max-width:100%}
 </style>
 <main><header><strong>AIE <small>/ Workbench</small></strong><b id="mode">SESSION_MODE</b></header>
 <h1>Test an answer.</h1><p id="intro">Try exact arithmetic, equations, memory or text search. Use the examples below to start.</p>
@@ -49,6 +54,11 @@ input[type=text]{width:100%;padding:10px;margin:4px 0 8px;background:#0e1820;col
 <button id="send">Run AIE →</button></section>
 <section aria-live="polite"><b id="route">02 / Result</b><pre id="answer">Ready for a question.</pre><p id="check"></p><div id="links"></div>
 <div id="baseline" hidden><hr><b>Raw response</b><pre id="raw"></pre></div><hr><div id="metrics">Ready · No calls yet</div></section></div>
+<section id="report"><details><summary>03 / Benchmark scorecard</summary>
+<p>Open the saved JSON from a completed pilot or development run. Analysis stays on this computer. Never select a key or credentials file.</p>
+<input type="file" id="runFile" accept=".json,application/json" aria-label="Benchmark manifest">
+<p id="fileStatus" aria-live="polite"></p><div id="results"></div>
+<p id="routing"></p></details></section>
 <small>Adaptive Intelligence Engine · Local research build</small></main>
 <script>
 const $=id=>document.getElementById(id), live=$("mode").textContent!=="Offline";
@@ -109,5 +119,36 @@ for(const src of r.sources){if(src.kind==="wiki"){
 $("metrics").textContent=[r.model||"Local",r.calls+"/"+r.call_limit+" model calls",r.tokens+" tokens",r.seconds+" s","$"+r.cost_usd].join("  ·  ");
 }catch(e){$("route").textContent="Stopped";$("answer").textContent=e.message}
 finally{for(const b of document.querySelectorAll("button"))b.disabled=false}
+};
+$("runFile").onchange=async()=>{
+ const input=$("runFile"),file=input.files[0];
+ $("results").textContent="";$("routing").textContent="";$("fileStatus").textContent="";
+ if(!file)return;
+ input.disabled=true;
+ try{
+  if(file.size>1000000)throw Error("Manifest must be under 1 MB.");
+  const m=JSON.parse(await file.text());
+  if(!["pilot","development"].includes(m.split)||!Array.isArray(m.rows))throw Error("Choose a pilot or development JSON manifest.");
+  const response=await fetch("/scorecard",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify(m)});
+  if(!response.ok)throw Error("Run incomplete or inconsistent. Check the manifest.");
+  const r=await response.json();
+  $("fileStatus").textContent=[r.mode==="synthetic"?"SIMULATION · No measured model performance":"Recorded run",r.split,r.model,r.provider].join(" · ");
+  const table=document.createElement("table");
+  function row(values,tag="td"){
+   const tr=document.createElement("tr");
+   for(const v of values){const cell=document.createElement(tag);cell.textContent=v;tr.append(cell)}
+   table.append(tr)
+  }
+  row(["Strategy","Correct","Calls","Tokens","Median (s)","P95 (s)","Wins / losses vs raw"],"th");
+  function stats(name,m){row([name,m.correct+"/"+m.total,m.calls,m.tokens,m.median_seconds,m.p95_seconds,m.wins.length+" / "+m.losses.length])}
+  for(const [name,m] of Object.entries(r.strategies))stats(name,m);
+  if(r.leave_one_out){
+   stats("Category choice · LOO",r.leave_one_out.by_category);
+   stats("Global choice · LOO",r.leave_one_out.global_choice);
+   $("routing").textContent="Leave-one-out (LOO) excludes each test question from its strategy choice. Exploratory only. No routing changes applied.";
+  }else $("routing").textContent="Six development questions only. Use a full development run for routing analysis.";
+  $("results").append(table)
+ }catch(e){$("fileStatus").textContent=e.message}
+ finally{input.disabled=false}
 };
 </script></html>

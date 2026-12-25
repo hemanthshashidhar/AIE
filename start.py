@@ -18,6 +18,7 @@ import uvicorn
 
 from engine import solve
 from knowledge import Memory
+from scorecard import scorecard
 from gateway import Session, Halt, audit, discover
 
 
@@ -75,6 +76,15 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
         except ValueError:
             raise HTTPException(400, "Check input or response format.") from None
 
+    @app.post("/scorecard")
+    def report_run(manifest: dict, request: Request):
+        if request.headers.get("x-aie") != token:
+            raise HTTPException(403, "Open the local AIE dashboard.")
+        try:
+            return scorecard(manifest)
+        except (ValueError, KeyError, TypeError, ArithmeticError, OverflowError):
+            raise HTTPException(400, "Select a complete, matching pilot or development JSON run.") from None
+
     return app
 
 
@@ -90,10 +100,17 @@ def main():
     parser.add_argument("--compare", action="store_true")
     parser.add_argument("--audit")
     parser.add_argument("--no-browser", action="store_true")
-    parser.add_argument("--benchmark", choices=["smoke", "development", "heldout"])
+    parser.add_argument("--report", type=Path, help="Recompute local pilot or development results")
+    parser.add_argument("--benchmark", choices=["smoke", "pilot", "development", "heldout"])
     args = parser.parse_args()
     if args.max_calls is not None and (not args.ask or args.benchmark):
         parser.error("--max-calls applies only to --ask. Use the dashboard selector for interactive requests.")
+    if args.report:
+        try:
+            print(json.dumps(scorecard(json.loads(args.report.read_text(encoding="utf8"))), indent=2))
+        except (ValueError, KeyError, TypeError, ArithmeticError, OSError):
+            parser.error("Provide a complete pilot or development JSON file.")
+        return
     if args.audit:
         print(audit(args.audit))
         return
@@ -107,7 +124,7 @@ def main():
             model = args.model or discover(client)[0]
             print("Remote model:", model, "| Free variants only. No automatic retries.")
             key = os.getenv("OPENROUTER_API_KEY") or getpass("Local OpenRouter key (hidden): ")
-            limit = {"smoke":6, "development":180, "heldout":540}.get(args.benchmark, 12)
+            limit = {"smoke":6, "pilot":36, "development":180, "heldout":540}.get(args.benchmark, 12)
             session = Session(client, key, model, "runs", limit, args.provider)
             print("Attempt log:", session.path)
         if args.benchmark:
@@ -117,6 +134,8 @@ def main():
             report = json.loads(path.read_text(encoding="utf8"))
             for arm, stats in report["summary"]["overall"].items():
                 print(arm, stats["counts"], "USD", stats["cost"])
+            if args.benchmark == "pilot":
+                print("Six development cases only. Open the JSON file in the scorecard.")
             if args.benchmark == "smoke":
                 print("One-case connectivity check only. No quality claim.")
         elif args.ask:

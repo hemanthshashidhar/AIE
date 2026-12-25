@@ -8,6 +8,7 @@ from time import perf_counter
 from aie import grade, load_cases
 from paired import plan, summarize
 from workflow import run
+from scorecard import development_cases
 
 
 def save(path, data):
@@ -25,8 +26,8 @@ def benchmark(session, split):
         if hashlib.sha256(data).hexdigest() != "ff04f97d28207da207822524de0ff0368534e24761cd1540abdd388f40173fc1":
             raise ValueError("Changed frozen dataset")
         cases = json.loads(data)
-    elif split == "development":
-        cases = load_cases()
+    elif split in ("pilot", "development"):
+        cases = development_cases(split)
     elif split == "smoke":
         cases = load_cases()[:1]
     else:
