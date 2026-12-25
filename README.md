@@ -11,6 +11,35 @@ Clone once with Git, then open the repository.
 
 For subsequent releases, run `git pull --ff-only` from the checkout on main. Stop any old dashboard process and restart it after updating. Local memory and run logs are ignored by Git.
 
+## Workbench 0.5 • Planning and verification
+
+Try **Plan a budget** in the dashboard or run the offline example below. The lines can be out of order.
+
+    bash run.sh --offline --ask 'calc: balance = income - rent - food; income = 25000; rent = 8000; food = 20% of income'
+
+This returns 12000 for balance. The planner resolves dependencies, uses exact fractions and reverses arithmetic operations as a consistency check. Names are case-sensitive. Use up to 12 assignments with plain numbers, parentheses, +, -, *, / and percentage-of syntax. Cycles, missing inputs, invalid expressions and division by zero stop the whole calculation. The calculation route bypasses external requests, including raw comparison. A CSV attachment takes precedence. Consistency checks cannot establish that the equations capture your intent.
+
+### Model-assisted planning
+
+    bash run.sh --live --mode adaptive --max-calls 4 --ask 'Compare two database designs then recommend one under a tight budget.'
+
+The interactive controller applies the following rules.
+
+1. Local calculations, attached data, selected evidence and explicit output checks have priority. The two-draft checkbox requests an alternative to planning when three calls are available.
+2. Adaptive mode plans a general question when it finds at least two signals among analysis language, linked tasks, multiple list items, long input and constraints. Use direct to skip this heuristic or plan to request a checklist even for simpler questions. The API field is mode. The CLI flags apply to an individual --ask invocation. Use the dashboard selector for browser requests.
+3. Planning requires two calls, one for a checklist of 2–4 deliverables and one for the answer. Malformed checklists are discarded. No checklist can invoke tools. If four calls remain at the start, a critic can approve the answer or request a single revision. Unusable reviews leave the draft unchanged. With fewer than two calls the controller skips planning. A raw comparison uses a call first when the budget permits.
+4. By default all roles share the configured model. To opt into a second free model, pass --model and --reviewer with two distinct current IDs ending in :free. Critic and alternative roles can send the request and, for critique, the draft to a different provider. Both roles share the same session limit, rate pacing and price guard. A provider filter applies to both. Route changes, unmetered responses and paid charges stop the session. Separate reviewer models are disabled during benchmark runs.
+
+The dashboard shows the checklist, selected route and role usage. A checklist is model output. Neither reviewer approval nor agreement guarantees accuracy. Generated plans do not run arbitrary programs.
+
+### Python checks
+
+Requests such as “Write a Python function named total to sum a list” trigger a local syntax and top-level function check. The checker accepts a single code block or bare Python and rejects some simple stubs. If a call remains after an invalid answer, one targeted repair is allowed. An explicit JSON, word or bullet contract takes priority. Code is never executed. A passing result does not imply safe or correct behavior.
+
+### Feedback
+
+Helpful and Needs work are optional. Voting stores only a random ID, route, model call and token counts, and rating in private/feedback.sqlite. The latest vote for each result replaces its predecessor. Only the last 128 result IDs in the current process accept new votes. Local feedback shows totals across all profiles and lets you erase them. No rating is used for automatic training or to change live routing. Shared devices are not isolated across users.
+
 ## Workbench 0.4 • Local data questions
 
 Launch with `bash run.sh` and select **Compare stipends** to try a fictional four-row dataset. Or attach a UTF-8, comma-separated file and ask a question. Attached tables take priority over all other routes, including on errors. Neither the file nor the question goes to a model or web search. The dashboard sends the file to the local server for that request only.

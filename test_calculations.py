@@ -37,3 +37,17 @@ class Plans(TestCase):
         self.assertEqual(r["steps"],[])
         session.ask.assert_not_called()
         web.assert_not_called()
+
+    def test_seeded_shuffled_budgets(self):
+        from fractions import Fraction
+        from random import Random
+        rng = Random(25)
+        for _ in range(500):
+            a, b, c = rng.randint(1,100000), rng.randint(1,99), rng.randint(0,50000)
+            lines = [f"income = {a}", f"fee = {b}% of income", f"cost = {c}",
+                     "balance = income - fee - cost"]
+            rng.shuffle(lines)
+            result = solve("calc: " + "; ".join(lines))
+            got = next(Fraction(s["value"]) for s in result["steps"] if s["name"] == "balance")
+            self.assertEqual(got, Fraction(a*(100-b)-100*c, 100))
+            self.assertEqual(result["calls"], 0)

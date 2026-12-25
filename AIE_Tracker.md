@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**25 December 2026 · Checkpoint 11 · Workbench 0.4**
+**25 December 2026 · Checkpoint 12 · Workbench 0.5**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -30,6 +30,11 @@ The project owner controls product decisions and spending. Codex maintains the i
 | 03p | Local CSV tool | Passed offline | Filter, aggregate, group and expose matched counts without network requests |
 | 03q | Small pilot and scorecard | Passed with mocks | Six cases, 24 jobs, ceiling of 36 calls. Browser handlers and CLI exercised |
 | 03r | Strategy analysis | Passed with fixtures | Exclude each question from its own selection. No automatic promotion |
+| 03s | Local calculation plans | Passed | Exact arithmetic, cycle checks, 500 seeded order and value checks |
+| 03t | Adaptive planning | Passed with mocks | Direct, checklist, critique and one bounded revision |
+| 03u | Role routing | Passed with mocks | Optional second free reviewer, shared limits and separate route pins |
+| 03v | User feedback | Passed offline | Private opt-in ratings, edits, totals and deletion |
+| 03w | Python output validation | Passed offline | Syntax and function structure only, no code execution |
 | 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
 | 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
 | 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
@@ -45,6 +50,8 @@ The project owner controls product decisions and spending. Codex maintains the i
 25 December 2026 • Synced the offline launch fix and tested interactive routing. All 88 tests passed on Python 3.12. A local mock HTTP test exercised the JavaScript handlers for a failed JSON answer, a successful repair and a zero-call calculation. No external inference or spend. Live testing remains pending.
 
 25 December 2026 • 100 offline tests passed on Python 3.12. The CSV demo and scorecard ran against the local HTTP server with a stub browser DOM. Synthetic responses validated data handling only. No live model requests or spending. Next, collect an authorized smoke result and check quota for the pilot.
+
+25 December 2026 • Workbench 0.5. 127 tests passed on Python 3.12, including a seeded set of 500 arithmetic plans. Local HTTP and JavaScript handlers were exercised with mock models and a stub DOM. No provider requests or spend. The E01 benchmark remains unchanged. Next, verify live usage and quota when authorized. Track interactive planning separately from E01.
 
 ## Update rule
 
