@@ -2,6 +2,7 @@
 import ast
 from algebra import equation
 from review import deliberate
+from policy import infer, constrained
 from knowledge import local, research, select_quote
 import operator
 import re
@@ -46,10 +47,15 @@ def calculate(text):
         return None
 
 
-def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False):
+def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False, max_calls=4):
     start = perf_counter()
     if not question.strip() or len(question) > 4000 or len(notes) > 40000:
         raise ValueError("Check input size")
+    if type(max_calls) is not int or not 0 <= max_calls <= 4:
+        raise ValueError("Request budget must be 0 to 4")
+    available = max_calls if session is not None else 0
+    if session is not None and isinstance(getattr(session, "remaining", None), int):
+        available = min(available, session.remaining)
     exact = calculate(question)
     linear = equation(question) if exact is None else None
     evidence = []
@@ -67,15 +73,29 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     result = {"sources": evidence, "calls": 0, "tokens": 0, "raw": None,
               "cost_usd": "0", "model": None, "provider": None}
 
+    result.update(call_limit=available, trace=[])
+    trace = result["trace"]
+
+    def remaining():
+        return available - result["calls"]
+
     def generate(prompt):
+        if remaining() <= 0:
+            raise RuntimeError("Policy exceeded request budget")
         reply = session.ask(prompt)
         result["calls"] += 1
         result["tokens"] += reply.tokens
         result.update(model=reply.model, provider=reply.provider)
         return reply.answer
 
-    if session is not None and compare:
-        result["raw"] = generate(question)
+    needs_model = exact is None and linear is None and not evidence and not web and not notes.strip()
+    contract = infer(question) if needs_model else None
+    if compare and session is not None:
+        if remaining() > int(needs_model):
+            result["raw"] = generate(question)
+            trace.append("Raw comparison requested")
+        else:
+            trace.append("Skipped comparison to preserve answer budget")
     if exact is not None:
         result.update(answer=exact, route="Calculator", check="Computed with exact decimal operations")
     elif linear is not None:
@@ -84,7 +104,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         # Local memories never leave the device, even when passage sharing is enabled.
         sendable = [d for d in evidence if d["kind"] != "memory"]
         selected = None
-        if session and share and sendable and not any(d["kind"]=="memory" for d in evidence):
+        if remaining() >= 2 and share and sendable and not any(d["kind"]=="memory" for d in evidence):
             selected = select_quote(question, sendable, generate)
         if selected:
             result.update(answer=selected, route="Source quotation",
@@ -95,16 +115,34 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     elif session is None or web or notes.strip():
         result.update(answer="No matching passage or supported exact calculation. Add relevant notes or revise the question.",
                       route="Clarify", check="No supporting evidence")
-    elif review:
+    elif remaining() == 0:
+        result.update(answer="No model calls available. Add notes or use a local calculation.",
+                      route="Local only", check="Model budget exhausted")
+    elif contract:
+        trace.append("Explicit output constraints detected")
+        before = result["calls"]
+        answer, issues = constrained(question, contract, generate, remaining())
+        repaired = result["calls"] - before == 2
+        result.update(answer=answer, route="Format repair" if repaired else "Format check",
+                      format_valid=not issues,
+                      check=" ".join(issues) if issues else "Detected format checks passed. Facts unverified.")
+    elif review and remaining() >= 3:
         answer, status = deliberate(question, generate)
         result.update(answer=answer, route="Draft comparison", check=status)
     else:
         from workflow import check, run
         prompt = question
-        answer, calls = run(prompt, "selective", generate)
+        if review:
+            trace.append("Insufficient calls for draft comparison")
+        if remaining() == 1:
+            from workflow import first_prompt
+            answer, calls = generate(first_prompt(prompt, "selective")), 1
+        else:
+            answer, calls = run(prompt, "selective", generate)
         flag = check(prompt, answer)
         result.update(answer=answer, route="Targeted repair" if calls == 2 else "Model",
                       check=flag or "No detected format issue. Facts unverified.")
+    trace.append(result["route"])
     result["check"] = warning + result["check"]
     result["seconds"] = round(perf_counter()-start, 4)
     return result

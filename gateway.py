@@ -80,6 +80,11 @@ class Session:
         self.path = directory / (uuid4().hex + ".jsonl")
         self.lock = threading.Lock()
 
+    @property
+    def remaining(self):
+        with self.lock:
+            return 0 if self.stopped else max(0, self.limit - self.count)
+
     def ask(self, prompt):
         with self.lock:
             if self.stopped or self.count >= self.limit:

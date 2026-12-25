@@ -29,6 +29,7 @@ class Question(BaseModel):
     web: bool = False
     recall: bool = False
     review: bool = False
+    max_calls: int = Field(default=4, ge=0, le=4, strict=True)
     profile: str = "default"
 
 
@@ -67,7 +68,7 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
             raise HTTPException(403, "Open the local AIE dashboard.")
         try:
             return solve(q.question, q.notes, session, q.compare, q.share,
-                         facts=memory.edit(q.profile) if q.recall else {}, web=q.web, review=q.review)
+                         facts=memory.edit(q.profile) if q.recall else {}, web=q.web, review=q.review, max_calls=q.max_calls)
         except Halt as e:
             raise HTTPException(409, str(e)) from None
         except ValueError:
@@ -82,6 +83,7 @@ def main():
     parser.add_argument("--model")
     parser.add_argument("--provider")
     parser.add_argument("--ask")
+    parser.add_argument("--max-calls", type=int, choices=range(5), default=None, help="LLM calls per interactive question")
     parser.add_argument("--review", action="store_true")
     parser.add_argument("--wiki", action="store_true", help="Send question to English Wikipedia")
     parser.add_argument("--compare", action="store_true")
@@ -89,6 +91,8 @@ def main():
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--benchmark", choices=["smoke", "development", "heldout"])
     args = parser.parse_args()
+    if args.max_calls is not None and (not args.ask or args.benchmark):
+        parser.error("--max-calls applies only to --ask. Use the dashboard selector for interactive requests.")
     if args.audit:
         print(audit(args.audit))
         return
@@ -96,7 +100,7 @@ def main():
         parser.error("Benchmark requires explicit --live")
     with httpx.Client(trust_env=False) as client:
         session = None
-        if args.live:
+        if args.live and args.max_calls != 0:
             if args.benchmark in ("development", "heldout") and not (args.model and args.provider):
                 parser.error("Specify both --model and --provider for a pinned benchmark.")
             model = args.model or discover(client)[0]
@@ -115,7 +119,7 @@ def main():
             if args.benchmark == "smoke":
                 print("One-case connectivity check only. No quality claim.")
         elif args.ask:
-            print(json.dumps(solve(args.ask, session=session, compare=args.compare, web=args.wiki, review=args.review), indent=2))
+            print(json.dumps(solve(args.ask, session=session, compare=args.compare, web=args.wiki, review=args.review, max_calls=4 if args.max_calls is None else args.max_calls), indent=2))
         else:
             url = "http://127.0.0.1:8765"
             print(url, flush=True)
