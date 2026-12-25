@@ -18,12 +18,19 @@ hr{border:none;border-top:1px solid #32424e;margin:20px 0}#metrics{font:13px/1.8
 input[type=text]{width:100%;padding:10px;margin:4px 0 8px;background:#0e1820;color:inherit;border:1px solid #425663;border-radius:8px}
 #saved div{overflow-wrap:anywhere;padding:8px 0}#saved button{margin-left:8px}a{color:#83e3c0}
 #links a{display:block;margin:5px 0}
+#csvFile{max-width:100%;margin-bottom:10px;color:#c3d3dc}
+#attachment{color:#83e3c0;overflow-wrap:anywhere}#budget{background:#0e1820;color:#edf3ef;padding:6px;border-radius:6px}
 </style>
 <main><header><strong>AIE <small>/ Workbench</small></strong><b id="mode">SESSION_MODE</b></header>
 <h1>Test an answer.</h1><p id="intro">Try exact arithmetic, equations, memory or text search. Use the examples below to start.</p>
-<div class="row"><button id="math">Calculate a percentage</button><button id="linear">Solve an equation</button><button id="doc">Find evidence in notes</button><button id="reset">Clear</button></div>
+<div class="row"><button id="math">Calculate a percentage</button><button id="linear">Solve an equation</button><button id="doc">Find evidence in notes</button><button id="csvDemo">Compare stipends</button><button id="reset">Clear</button></div>
 <div class="grid"><section><b>01 / Request</b>
 <textarea id="q" aria-label="Question" maxlength="4000">17.5% of 847293 × 36</textarea>
+<details id="csvPanel"><summary>Analyze a CSV locally</summary>
+<p>With a file attached, AIE uses only the table. Model calls, web lookup and memory are skipped. UTF-8 up to 400 KB.</p>
+<input type="file" id="csvFile" accept=".csv,text/csv" aria-label="Choose CSV">
+<button id="removeCsv">Remove</button><p id="attachment"></p>
+<p>Try “list columns”, “count rows” or “average stipend by city where stipend &gt;= 20000”.</p></details>
 <details id="details"><summary>Reference notes · optional</summary><textarea id="notes" aria-label="Reference notes" maxlength="40000" placeholder="Paste plain text here"></textarea></details>
 <details id="mem"><summary>Local memory · optional</summary>
 <p>Manual entries only. Stored as plain text on this computer. Clear resets the form. Forget deletes an entry. Profiles organize entries and share device access.</p>
@@ -66,7 +73,17 @@ async function memory(name="",value=null){
 $("save").onclick=()=>memory($("key").value,$("value").value);
 $("list").onclick=()=>memory();
 $("profile").oninput=()=>{$("saved").textContent="";$("recall").checked=false};
-function clear(){$("saved").textContent="";$("links").textContent="";$("mem").open=false;$("key").value="";$("value").value="";$("wiki").checked=false;$("recall").checked=false;for(const id of ["notes","q","answer","check","raw","metrics"])$(id).value!==undefined?$(id).value="":$(id).textContent="";$("route").textContent="02 / Result";$("baseline").hidden=true;$("details").open=false;$("share").checked=false;$("review").checked=false;$("compare").checked=false}
+let sample=null;
+function detach(){$("csvFile").value="";sample=null;$("attachment").textContent=""}
+$("csvFile").onchange=()=>{sample=null;$("attachment").textContent=$("csvFile").files[0]?.name||""};
+$("removeCsv").onclick=detach;
+$("csvDemo").onclick=()=>{
+ clear();$("csvPanel").open=true;
+ sample="City,Role,Stipend\nBengaluru,Python,24000\nMysuru,ML,18000\nBengaluru,Backend,32000\nRemote,Data,26000";
+ $("attachment").textContent="Sample · 4 fictional internship offers";
+ $("q").value="Average stipend by city where stipend >= 20000";
+};
+function clear(){detach();$("csvPanel").open=false;$("saved").textContent="";$("links").textContent="";$("mem").open=false;$("key").value="";$("value").value="";$("wiki").checked=false;$("recall").checked=false;for(const id of ["notes","q","answer","check","raw","metrics"])$(id).value!==undefined?$(id).value="":$(id).textContent="";$("route").textContent="02 / Result";$("baseline").hidden=true;$("details").open=false;$("share").checked=false;$("review").checked=false;$("compare").checked=false}
 $("reset").onclick=clear;
 $("math").onclick=()=>{clear();$("q").value="17.5% of 847293 × 36"};
 $("linear").onclick=()=>{clear();$("q").value="Solve 3(x + 4) = 2x + 19"};
@@ -74,7 +91,14 @@ $("doc").onclick=()=>{clear();$("details").open=true;$("q").value="How many tick
 $("send").onclick=async()=>{
 for(const b of document.querySelectorAll("button"))b.disabled=true;
 $("links").textContent="";$("answer").textContent="Working…";$("baseline").hidden=true;$("check").textContent="";$("metrics").textContent="";
-try{const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({question:$("q").value,notes:$("notes").value,compare:$("compare").checked,max_calls:Number($("budget").value),share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
+try{
+let table=sample;
+const file=$("csvFile").files?.[0];
+if(file){
+ if(file.size>400000)throw Error("Choose a CSV under 400 KB.");
+ table=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+}
+const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({table,question:$("q").value,notes:$("notes").value,compare:$("compare").checked,max_calls:Number($("budget").value),share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
 const r=await res.json();if(!res.ok)throw Error(typeof r.detail==="string"?r.detail:"Check your question.");
 for(const id of ["answer","route","check","raw"])$(id).textContent=r[id]||"";
 $("baseline").hidden=r.raw===null;

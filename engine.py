@@ -47,12 +47,22 @@ def calculate(text):
         return None
 
 
-def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False, max_calls=4):
+def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False, max_calls=4, table=None):
     start = perf_counter()
     if not question.strip() or len(question) > 4000 or len(notes) > 40000:
         raise ValueError("Check input size")
     if type(max_calls) is not int or not 0 <= max_calls <= 4:
         raise ValueError("Request budget must be 0 to 4")
+    if table is not None:
+        from tables import query
+        try:
+            answer, detail = query(question, table)
+            route = "CSV analysis"
+        except ValueError as exc:
+            answer, detail, route = str(exc), "No result computed", "Check CSV query"
+        return dict(answer=answer, check=detail, route=route, trace=["Local CSV", route],
+                    sources=[], calls=0, call_limit=0, tokens=0, raw=None, cost_usd="0",
+                    model=None, provider=None, seconds=round(perf_counter()-start,4))
     available = max_calls if session is not None else 0
     if session is not None and isinstance(getattr(session, "remaining", None), int):
         available = min(available, session.remaining)

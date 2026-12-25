@@ -23,6 +23,7 @@ from gateway import Session, Halt, audit, discover
 
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
+    table: str | None = Field(default=None, max_length=400000)
     notes: str = Field(default="", max_length=40000)
     compare: bool = False
     share: bool = False
@@ -68,7 +69,7 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
             raise HTTPException(403, "Open the local AIE dashboard.")
         try:
             return solve(q.question, q.notes, session, q.compare, q.share,
-                         facts=memory.edit(q.profile) if q.recall else {}, web=q.web, review=q.review, max_calls=q.max_calls)
+                         table=q.table, facts=memory.edit(q.profile) if q.recall and q.table is None else {}, web=q.web, review=q.review, max_calls=q.max_calls)
         except Halt as e:
             raise HTTPException(409, str(e)) from None
         except ValueError:
