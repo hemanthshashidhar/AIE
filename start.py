@@ -21,6 +21,7 @@ from engine import solve
 from feedback import Feedback
 from knowledge import Memory
 from scorecard import scorecard
+from router import compare as compare_routes
 from gateway import Session, Halt, audit, discover
 
 
@@ -104,6 +105,16 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
             return scorecard(manifest)
         except (ValueError, KeyError, TypeError, ArithmeticError, OverflowError):
             raise HTTPException(400, "Select a complete, matching pilot or development JSON run.") from None
+
+    @app.post("/routing")
+    def routing(payload: dict, request: Request):
+        if request.headers.get("x-aie") != token:
+            raise HTTPException(403, "Open the local AIE dashboard.")
+        try:
+            return compare_routes(payload["runs"], payload.get("question", ""),
+                                  payload.get("max_calls", 2))
+        except (ValueError, KeyError, TypeError, ArithmeticError):
+            raise HTTPException(400, "Choose matching development runs for distinct models.") from None
 
     return app
 

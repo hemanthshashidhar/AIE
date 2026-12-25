@@ -18,9 +18,9 @@ hr{border:none;border-top:1px solid #32424e;margin:20px 0}#metrics{font:13px/1.8
 input[type=text]{width:100%;padding:10px;margin:4px 0 8px;background:#0e1820;color:inherit;border:1px solid #425663;border-radius:8px}
 #saved div{overflow-wrap:anywhere;padding:8px 0}#saved button{margin-left:8px}a{color:#83e3c0}
 #links a{display:block;margin:5px 0}
-#csvFile{max-width:100%;margin-bottom:10px;color:#c3d3dc}
-#attachment{color:#83e3c0;overflow-wrap:anywhere}#budget,#reason{background:#0e1820;color:#edf3ef;padding:6px;border-radius:6px}
-#report,#localStats{margin-bottom:18px}#report summary{font-size:17px;margin:0;color:#edf3ef}
+#csvFile,#routeFiles{max-width:100%;margin-bottom:10px;color:#c3d3dc}
+#attachment{color:#83e3c0;overflow-wrap:anywhere}#budget,#reason,#routeLimit{background:#0e1820;color:#edf3ef;padding:6px;border-radius:6px}
+#report,#localStats{margin-bottom:18px}#report summary,#routes summary{font-size:17px;margin:0;color:#edf3ef}
 #results{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
 th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #32424e}
 td:first-child,th:first-child{text-align:left;color:#83e3c0}
@@ -69,6 +69,18 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <input type="file" id="runFile" accept=".json,application/json" aria-label="Benchmark manifest">
 <p id="fileStatus" aria-live="polite"></p><div id="results"></div>
 <p id="routing"></p></details></section>
+<section id="routes"><details><summary>04 / Compare models and strategies</summary>
+<p>Choose 2–6 complete development JSON runs from different models. Use only benchmark files. Analysis stays local and never changes live routing.</p>
+<div class="row">
+<input type="file" multiple id="routeFiles" accept=".json,application/json" aria-label="Development runs">
+<label>Maximum calls per answer <select id="routeLimit"><option value="1">1</option><option value="2" selected>2</option></select></label>
+</div>
+<label for="previewQuery">Optional question for a route preview</label>
+<input type="text" id="previewQuery" maxlength="2000" placeholder="Enter a question to preview the model and strategy">
+<button id="compareRoutes">Compare offline</button>
+<pre aria-live="polite" id="routeOutput"></pre>
+<p>Each prediction excludes that question across all models. Similar wording can inflate scores. Times reflect recorded model work only.</p>
+</details></section>
 <small>Adaptive Intelligence Engine · Local research build</small></main>
 <script>
 const $=id=>document.getElementById(id), live=$("mode").textContent!=="Offline";
@@ -186,4 +198,34 @@ $("runFile").onchange=async()=>{
  }catch(e){$("fileStatus").textContent=e.message}
  finally{input.disabled=false}
 };
+$("compareRoutes").onclick=async()=>{
+ const out=$("routeOutput"),button=$("compareRoutes"),files=Array.from($("routeFiles").files);
+ const query=$("previewQuery"),limit=$("routeLimit"),controls=[button,query,limit,$("routeFiles")];
+ controls.forEach(c=>c.disabled=true);
+ out.textContent="Checking development runs…";
+ try{
+  if(files.length<2||files.length>6)throw Error("Select 2–6 files.");
+  const runs=[];
+  for(const file of files){
+   if(file.size>1000000)throw Error("Each file must be under 1 MB.");
+   const m=JSON.parse(await file.text());
+   if(m?.split!=="development"||!Array.isArray(m.rows))throw Error("Only full development runs qualify.");
+   runs.push(m);
+  }
+  const response=await fetch("/routing",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},
+   body:JSON.stringify({runs,question:query.value,max_calls:Number(limit.value)})});
+  if(!response.ok)throw Error("Use complete runs from distinct models with matching settings and the same mode.");
+  const r=await response.json(),p=r.preview;
+  const stats=m=>m.correct+"/"+m.total+" correct · "+m.failed+" failed · "+m.calls+" calls · "+m.tokens+" tokens · median "+m.median_seconds+"s · p95 "+m.p95_seconds+"s";
+  out.textContent=[
+   r.mode==="synthetic"?"SIMULATION · No measured performance":"Development estimates only",
+   "Question-based selection · "+stats(r.routed),
+   "Global selection · "+stats(r.global_choice),
+   r.wins.length+" wins · "+r.losses.length+" losses · "+r.fallback_count+" global fallbacks",
+   p?"Preview · "+p.model+" via "+p.provider+" · "+p.arm+" · "+(p.neighbors.length?"similar cases "+p.neighbors.join(", "):"global fallback"):""
+  ].join("\n");
+ }catch(e){out.textContent=e instanceof SyntaxError?"Invalid JSON file.":e.message}
+ finally{controls.forEach(c=>c.disabled=false)}
+};
+for(const id of ["routeFiles","previewQuery","routeLimit"])$(id).oninput=()=>{$("routeOutput").textContent=""};
 </script></html>
