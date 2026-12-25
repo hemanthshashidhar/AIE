@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**24 December 2026 · Checkpoint 08 · Workbench 0.2 ready for local testing**
+**24 December 2026 · Checkpoint 09 · Workbench 0.2.1 offline release checked**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -24,6 +24,7 @@ The project owner controls product decisions and spending. Codex maintains the i
 | 03j | Attempt audit | Passed offline | Synced journal, atomic manifest, interruption detection and fail-closed checks |
 | 03k | Memory and retrieval | Done offline | SQLite create, recall, replacement and deletion. Wikipedia adapter tested with simulated results |
 | 03l | Verification and routing | Done offline | Exact linear substitution, literal quotation validation and optional same-model draft comparison |
+| 03m | Offline first run | Passed | Standard-library CLI skips package downloads. Local notes, calculator and equations tested without site packages |
 | 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
 | 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
 | 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
@@ -32,7 +33,7 @@ The project owner controls product decisions and spending. Codex maintains the i
 
 ## Results
 
-24 December 2026 • 03k and 03l complete. 74 offline tests passed on Python 3.12. No live requests. API spend $0. No measured accuracy, savings or latency yet. A call ceiling does not enforce a monetary limit. Fixture results test the software only.
+24 December 2026 • 03m complete. 77 offline tests passed on Python 3.12. No live requests. API spend $0. No measured accuracy, savings or latency yet. A call ceiling does not enforce a monetary limit. Fixture results test the software only.
 
 25 December 2026 • Prepared Workbench 0.2 for the initial public commit on `main`. The sandboxed run stalled at `test_memory_http`. All 74 offline tests passed on Python 3.14.10 on rerun outside the sandbox. Starlette warned about deprecated HTTPX test client support. No live inference or API spend. Item 04 remains pending endpoint access and spending approval. Next, confirm the free route and quota before the smoke benchmark.
 

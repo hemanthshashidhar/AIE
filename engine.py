@@ -1,6 +1,5 @@
 """Local AIE engine. No calls until a live session is explicitly configured."""
 import ast
-import httpx
 from algebra import equation
 from review import deliberate
 from knowledge import local, research, select_quote
@@ -9,7 +8,6 @@ import re
 from decimal import Decimal, DecimalException, localcontext
 from time import perf_counter
 
-from workflow import check, run
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
        ast.Div: operator.truediv}
@@ -59,11 +57,12 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     if exact is None and linear is None:
         evidence = local(question, notes, facts or {})
         if web:
+            import httpx
             try:
                 evidence += research(question)
             except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError):
                 warning = "Wikipedia unavailable. "
-    if web and session is None and exact is None and not warning and not evidence:
+    if web and session is None and exact is None and linear is None and not warning and not evidence:
         warning = "No Wikipedia matches. "
     result = {"sources": evidence, "calls": 0, "tokens": 0, "raw": None,
               "cost_usd": "0", "model": None, "provider": None}
@@ -100,6 +99,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         answer, status = deliberate(question, generate)
         result.update(answer=answer, route="Draft comparison", check=status)
     else:
+        from workflow import check, run
         prompt = question
         answer, calls = run(prompt, "selective", generate)
         flag = check(prompt, answer)

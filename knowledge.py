@@ -6,7 +6,6 @@ from math import log
 from pathlib import Path
 import re
 import sqlite3
-import httpx
 
 
 class Memory:
@@ -95,6 +94,7 @@ def wiki(question, client):
 
 
 def research(question):
+    import httpx
     with httpx.Client(trust_env=False) as client:
         return wiki(question,client)
 

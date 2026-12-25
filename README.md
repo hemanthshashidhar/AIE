@@ -2,6 +2,15 @@
 
 Start with AIE_Tracker.md for status and ROADMAP.md for milestones. EXPERIMENTS.md defines how we measure changes.
 
+## First run without internet • Python 3.11+
+
+From the extracted AIE directory, run one of these commands.
+
+    bash run.sh --offline --ask 'Solve 3(x + 4) = 2x + 19'
+    python3 -S offline.py --ask 'How many tickets?' --notes tickets.txt
+
+The second example uses your own UTF-8 text file. Use --ask - to read a question from stdin or add --recall default to search a saved local profile. The offline CLI bypasses pip and the virtual environment. It supports arithmetic, linear equations and local retrieval. It rejects network flags. The browser dashboard still requires the dependencies below.
+
 ## Quick start • local MVP
 
 Extract the ZIP and open a terminal in AIE. On Linux or macOS with Python 3.11+ and venv, run

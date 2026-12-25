@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ "${1:-}" == "--offline" ]]; then
+    shift
+    exec python3 -S offline.py "$@"
+fi
 if [[ ! -x .venv/bin/python ]]; then
     python3 -m venv .venv
 fi
