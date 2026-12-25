@@ -222,6 +222,7 @@ $("compareRoutes").onclick=async()=>{
    "Question-based selection · "+stats(r.routed),
    "Global selection · "+stats(r.global_choice),
    r.wins.length+" wins · "+r.losses.length+" losses · "+r.fallback_count+" global fallbacks",
+   "Questions with enough neighbors · "+(r.routed.total-r.fallback_count)+"/"+r.routed.total+" with formatting instructions · "+r.supported_without_format+"/"+r.routed.total+" without",
    p?"Preview · "+p.model+" via "+p.provider+" · "+p.arm+" · "+(p.neighbors.length?"similar cases "+p.neighbors.join(", "):"global fallback"):""
   ].join("\n");
  }catch(e){out.textContent=e instanceof SyntaxError?"Invalid JSON file.":e.message}

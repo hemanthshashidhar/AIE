@@ -11,7 +11,25 @@ Clone once with Git, then open the repository.
 
 For subsequent releases, run `git pull --ff-only` from the checkout on main. Stop any old dashboard process and restart it after updating. Local memory and run logs are ignored by Git.
 
-## Workbench 0.5 • Planning and verification
+## Workbench 0.6 • Offline model comparison
+
+With the project's dependencies installed, check each completed smoke, pilot or development run against its sibling .jsonl journal before interpreting it.
+
+    python reconcile.py runs/NAME.json
+
+This checks sequential started/ok pairs, zero recorded charges, per-job tokens, the planned jobs and the saved summary. It does not verify provider invoices, authenticity or answer correctness. Keep both files private. Investigate mismatches before another request.
+
+Open **04 / Compare models and strategies** or use the CLI with two to six complete development runs from different models.
+
+    python router.py runs/A.json runs/B.json --max-calls 1 --question "What is 25% of 80?"
+
+The preview only recommends a route. The comparison reads manifests alone, so run the journal checks separately. Use the same mode for all files. Synthetic data exercises the software only. Pilot and held-out data are excluded. The one-call ceiling allows raw and prompt. Two calls also permit fixed and selective revision.
+
+For each of 30 questions, exclude all results for that question across all models. Rank routes by correct count, then fewer failures, calls and tokens, then model name and declared strategy order. Compare a global choice trained on the other 29 questions with a choice trained on up to five similar questions. Similarity uses Jaccard overlap of lowercased words and adjacent pairs with numbers normalized. Require at least three shared features and 0.12 similarity per neighbor. Fewer than three neighbors triggers the global choice. Preview uses all 30 training examples and is separate from evaluation.
+
+The dashboard shows how many questions still have enough neighbors after stripping the repeated output instructions from both sides. This measures sensitivity to phrasing. The recorded answers and prompts sent to models never change. Timing excludes the local selector. These small, template-heavy comparisons cannot justify live promotion.
+
+## Planning and verification
 
 Try **Plan a budget** in the dashboard or run the offline example below. The lines can be out of order.
 

@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**25 December 2026 · Checkpoint 12 · Workbench 0.5**
+**25 December 2026 · Checkpoint 13 · Workbench 0.6**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -35,6 +35,9 @@ The project owner controls product decisions and spending. Codex maintains the i
 | 03u | Role routing | Passed with mocks | Optional second free reviewer, shared limits and separate route pins |
 | 03v | User feedback | Passed offline | Private opt-in ratings, edits, totals and deletion |
 | 03w | Python output validation | Passed offline | Syntax and function structure only, no code execution |
+| 03x | Offline model and strategy selector | Passed with fixtures | Compare 2–6 development runs, excluding each question across models |
+| 03y | Dashboard routing preview | Passed offline | Token-protected API, budget control, fallback display and wording sensitivity |
+| 03z | Journal reconciliation | Passed with mocks | Smoke and full development jobs matched against individual attempts |
 | 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
 | 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
 | 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
@@ -56,3 +59,5 @@ The project owner controls product decisions and spending. Codex maintains the i
 ## Update rule
 
 After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Maintain this tracker in the repository. GitHub main is the canonical release history.
+
+25 December 2026 • Workbench 0.6. All 141 offline tests passed on Python 3.12. Two simulated development runs exercised 240 jobs. A local HTTP test with Node and a stub DOM checked route previews, budget changes and invalid selection. No visual browser check. The test client emitted a deprecation warning. The text selector lost support for 27 of 30 prompts without repeated format instructions. Keep recommendations offline. Next offline research step is an independent set of natural paraphrases to test generalization. Prioritize the same-model smoke and pilot when authorized. No credits spent or live model gains measured.

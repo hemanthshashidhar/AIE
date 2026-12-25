@@ -24,6 +24,17 @@ def neighbors(query, train, vectors):
     return [i for _, i in sorted(ranked)[:5]]
 
 
+def without_format(prompt):
+    """Development sensitivity check only. Leave the benchmark itself untouched."""
+    for suffix in (
+        " Return only a plain decimal number without units or grouping separators.",
+        " Output only the result without quotes or extra whitespace.",
+        " Copy the exact answer from the text or return UNKNOWN if absent. No extra text or whitespace.",
+    ):
+        prompt = prompt.removesuffix(suffix)
+    return prompt
+
+
 def compare(runs, question="", max_calls=2):
     if not isinstance(runs, list) or not 2 <= len(runs) <= 6:
         raise ValueError("Select two to six runs.")
@@ -45,6 +56,7 @@ def compare(runs, question="", max_calls=2):
         tables[model] = table
 
     vectors = {c["id"]: features(c["prompt"]) for c in cases}
+    stripped = {c["id"]: features(without_format(c["prompt"])) for c in cases}
     ids = list(vectors)
     # Selective may use a second call, even if it never did in the sample.
     arms = ARMS if max_calls == 2 else ("raw", "prompt")
@@ -78,7 +90,8 @@ def compare(runs, question="", max_calls=2):
         selected.append(row(choice, i))
         baseline.append(row(default, i))
         folds.append(dict(id=i, choice=describe(choice), global_choice=describe(default),
-                          neighbors=support))
+                          neighbors=support,
+                          supported_without_format=len(neighbors(stripped[i], train, stripped)) >= 3))
 
     def wins(left, right):
         return [a["id"] for a, b in zip(left, right, strict=True)
@@ -87,6 +100,7 @@ def compare(runs, question="", max_calls=2):
     result = dict(mode=runs[0]["mode"], max_calls=max_calls, folds=folds,
                   routed=metrics(selected), global_choice=metrics(baseline),
                   wins=wins(selected, baseline), losses=wins(baseline, selected),
+                  supported_without_format=sum(f["supported_without_format"] for f in folds),
                   fallback_count=sum(not fold["neighbors"] for fold in folds))
     if question.strip():
         choice, support = choose(features(question), ids, pick(ids))

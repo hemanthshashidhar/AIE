@@ -79,6 +79,11 @@ class Routing(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(self.runs)
 
+    def test_repeated_formatting_changes_support(self):
+        report = compare(self.runs)
+        self.assertEqual(report["fallback_count"], 0)
+        self.assertEqual(report["supported_without_format"], 3)
+
     def test_cli_preview(self):
         with tempfile.TemporaryDirectory() as d:
             paths = []
