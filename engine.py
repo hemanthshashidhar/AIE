@@ -1,6 +1,7 @@
 """Local AIE engine. No calls until a live session is explicitly configured."""
 import ast
 from algebra import equation
+from calculations import calculate_plan
 from review import deliberate
 from policy import infer, constrained
 from knowledge import local, research, select_quote
@@ -61,6 +62,17 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         except ValueError as exc:
             answer, detail, route = str(exc), "No result computed", "Check CSV query"
         return dict(answer=answer, check=detail, route=route, trace=["Local CSV", route],
+                    sources=[], calls=0, call_limit=0, tokens=0, raw=None, cost_usd="0",
+                    model=None, provider=None, seconds=round(perf_counter()-start,4))
+    if question.strip().casefold().startswith("calc:"):
+        try:
+            steps = calculate_plan(question.strip()[5:])
+            answer = "\n".join(f"{s['name']} = {s['value']}" for s in steps)
+            route = "Calculation plan"
+            detail = "Exact rational arithmetic. Check that the equations describe your task."
+        except ValueError as exc:
+            steps, answer, route, detail = [], str(exc), "Check plan", "No partial result returned."
+        return dict(answer=answer, check=detail, route=route, steps=steps, trace=[route],
                     sources=[], calls=0, call_limit=0, tokens=0, raw=None, cost_usd="0",
                     model=None, provider=None, seconds=round(perf_counter()-start,4))
     available = max_calls if session is not None else 0
