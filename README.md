@@ -11,6 +11,28 @@ Clone once with Git, then open the repository.
 
 For subsequent releases, run `git pull --ff-only` from the checkout on main. Stop any old dashboard process and restart it after updating. Local memory and run logs are ignored by Git.
 
+## Workbench 0.4 • Local data questions
+
+Launch with `bash run.sh` and select **Compare stipends** to try a fictional four-row dataset. Or attach a UTF-8, comma-separated file and ask a question. Attached tables take priority over all other routes, including on errors. Neither the file nor the question goes to a model or web search. The dashboard sends the file to the local server for that request only.
+
+    bash run.sh --offline --csv offers.csv --ask 'average stipend by city where stipend >= 20000'
+
+- Try `list columns`, `count rows`, `median stipend`, `sum amount by team` or `max score where batch = B`.
+- Use one aggregate, one optional grouping column, then one optional filter. Column names are case-insensitive. Group labels preserve case. Equality and inequality (= and !=) compare trimmed text without case. Greater and less comparisons are numeric.
+- The dashboard accepts up to 400 KB. The offline CLI accepts up to 400,000 characters. Maximum 10,000 data rows, 64 distinct headers and 100 result groups. Avoid column names containing the keywords “by” or “where”.
+- Count on a named column skips empty cells. Numeric operations reject blanks, currency symbols, thousands separators and formula text. Use plain decimals with up to 28 whole and 12 fractional digits. Averages may round to six decimal places.
+
+## Pilot and scorecard
+
+The optional pilot runs two development cases per category across raw, instructed, fixed revision and selective revision. Expect 24 jobs and up to 36 remote requests against your free quota. Check quota and run the single-case smoke check before trying the pilot. The pilot tests E01 text strategies only. It does not evaluate CSV, memory or the interactive controller.
+
+    bash run.sh --live --benchmark pilot
+    bash run.sh --report runs/NAME.json
+
+Replace NAME with the ID printed at completion, or open the JSON file in the dashboard scorecard. Analysis runs locally. It checks route, dataset, job order, completeness and usage, then recomputes the comparison from rows. The scorecard displays counts, calls, tokens, median and p95 elapsed seconds, and wins and losses against raw. The CLI also lists the affected case IDs. Times include any client pacing. Files are self-reported and unauthenticated.
+
+A complete 30-case development run additionally supplies a leave-one-out analysis. For each question the system chooses a strategy using only the other nine questions in its known category. It compares this with selecting one strategy from the other 29 questions. Ranking prefers more correct answers, then fewer calls, fewer tokens and finally the declared arm order. This assumes known category labels and does not measure a classifier. The scores do not change live behavior. Pilot results do not train a policy. The scorecard rejects held-out data, which has its own analysis command.
+
 ## Interactive controls • 0.3
 
 The dashboard and POST /ask accept a model-call budget of 0 through 4 per question. The API parameter is `max_calls`. The session ceiling still applies. Set 0 to skip inference. Wikipedia has its own opt-in switch. For completely offline use, use the offline CLI below.
