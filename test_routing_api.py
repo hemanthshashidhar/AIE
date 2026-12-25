@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from benchmark import benchmark
 from gateway import Session
+from reconcile import reconcile
 from start import app_for
 from test_router import sample
 
@@ -33,7 +34,9 @@ class RoutingAPI(unittest.TestCase):
             for model in ["dev/a:free", "dev/b:free"]:
                 with tempfile.TemporaryDirectory() as d:
                     session = Session(c, "fixture", model, d, 180, interval=0)
-                    runs.append(json.loads(benchmark(session, "development").read_text()))
+                    path = benchmark(session, "development")
+                    self.assertEqual(reconcile(path)["calls"], session.count)
+                    runs.append(json.loads(path.read_text()))
         response = self.client.post("/routing", json=dict(runs=runs, question="private input", max_calls=1))
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("private input", response.text)

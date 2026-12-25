@@ -16,10 +16,13 @@ def development_cases(split):
     raise ValueError("Only pilot and development runs are eligible.")
 
 
-def validate(manifest):
+def validate(manifest, *, allow_smoke=False):
     if not isinstance(manifest, dict) or manifest.get("mode") not in ("observed", "synthetic"):
         raise ValueError("Expected a benchmark manifest.")
-    cases = development_cases(manifest.get("split"))
+    if allow_smoke and manifest.get("split") == "smoke":
+        cases = load_cases()[:1]
+    else:
+        cases = development_cases(manifest.get("split"))
     design = plan(cases)
     if (manifest.get("halt","incomplete") is not None or manifest.get("seed") != design["seed"]
             or manifest.get("cases_sha256") != design["cases_sha256"]
