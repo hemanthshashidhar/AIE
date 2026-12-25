@@ -40,3 +40,5 @@ A failure to meet these gates means no adoption claim. Five families per categor
 24 December 2026 • Checkpoint 08 • Workbench 0.2. Tests include a 56-case integer-coefficient grid with exact rational answers, invalid citation retries and fallbacks, private profile isolation and failure handling. Remote Wikipedia and OpenRouter responses are simulated. Draft comparison is opt-in and excluded from E01. No live results or model improvement claims.
 
 24 December 2026 • Checkpoint 09 • Code 9f086b8. Reproduced a first-run failure with pip indexes disabled and no wheel cache. Added a standard-library CLI path and tested with Python -S. Verified network flags are rejected. The optional dashboard still requires installed packages. No external requests.
+
+25 Dec 2026 • Checkpoint 10 • Public commits b12f8c6 and eee3354. Validated the offline launcher and ran the 88-test suite. The local dashboard handler test used simulated model output and a stub DOM. A two-call JSON request corrected missing structure and a zero-call arithmetic query completed locally. These are behavior tests, with no measured quality or savings claim. E01 remains unchanged.

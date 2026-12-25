@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**24 December 2026 · Checkpoint 09 · Workbench 0.2.1 offline release checked**
+**25 December 2026 · Checkpoint 10 · Workbench 0.3**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -25,11 +25,13 @@ The project owner controls product decisions and spending. Codex maintains the i
 | 03k | Memory and retrieval | Done offline | SQLite create, recall, replacement and deletion. Wikipedia adapter tested with simulated results |
 | 03l | Verification and routing | Done offline | Exact linear substitution, literal quotation validation and optional same-model draft comparison |
 | 03m | Offline first run | Passed | Standard-library CLI skips package downloads. Local notes, calculator and equations tested without site packages |
+| 03n | Adaptive call budget | Passed offline | 0–4 calls, last-call preservation and optional review fallback |
+| 03o | Format verification | Passed offline | Validate strict JSON, simple keys, word caps and bullets. At most one repair |
 | 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
 | 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
 | 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
 
-**Next session** — Read AGENTS.md. Validate the archive and run the free smoke benchmark on an authorized machine with OpenRouter access. Keep the held-out split untouched until route and quota are confirmed. No private prompts or secrets in fixtures.
+**Next session** — Read AGENTS.md. Check origin/main and run the free smoke benchmark on an authorized machine with OpenRouter access. Keep the held-out split untouched until route and quota are confirmed. No private prompts or secrets in fixtures.
 
 ## Results
 
@@ -37,6 +39,8 @@ The project owner controls product decisions and spending. Codex maintains the i
 
 25 December 2026 • Prepared Workbench 0.2 for the initial public commit on `main`. The sandboxed run stalled at `test_memory_http`. All 74 offline tests passed on Python 3.14.10 on rerun outside the sandbox. Starlette warned about deprecated HTTPX test client support. No live inference or API spend. Item 04 remains pending endpoint access and spending approval. Next, confirm the free route and quota before the smoke benchmark.
 
+25 December 2026 • Synced the offline launch fix and tested interactive routing. All 88 tests passed on Python 3.12. A local mock HTTP test exercised the JavaScript handlers for a failed JSON answer, a successful repair and a zero-call calculation. No external inference or spend. Live testing remains pending.
+
 ## Update rule
 
-After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Keep the tracker in the project and the standalone copy in sync.
+After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Maintain this tracker in the repository. GitHub main is the canonical release history.

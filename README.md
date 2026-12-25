@@ -2,9 +2,28 @@
 
 Start with AIE_Tracker.md for status and ROADMAP.md for milestones. EXPERIMENTS.md defines how we measure changes.
 
+## Install or update
+
+Clone once with Git, then open the repository.
+
+    git clone https://github.com/hemanthshashidhar/AIE.git
+    cd AIE
+
+For subsequent releases, run `git pull --ff-only` from the checkout on main. Stop any old dashboard process and restart it after updating. Local memory and run logs are ignored by Git.
+
+## Interactive controls • 0.3
+
+The dashboard and POST /ask accept a model-call budget of 0 through 4 per question. The API parameter is `max_calls`. The session ceiling still applies. Set 0 to skip inference. Wikipedia has its own opt-in switch. For completely offline use, use the offline CLI below.
+
+    bash run.sh --live --max-calls 2 --ask 'Describe Bengaluru. Return JSON with keys city and state.'
+
+For general model questions, explicit format instructions trigger deterministic validation. The checker recognizes strict JSON, simple top-level key lists, exact single-line bullet counts and maximum whitespace-separated word counts. A failed check permits one targeted revision if budget remains. Inspect `format_valid` before parsing. A false value indicates that the returned draft still fails a detected check. The field is omitted when that checker was not used. Format checks do not establish factual correctness or validate a full JSON Schema.
+
+Local calculations and passage retrieval retain priority. Optional raw comparison consumes one call but never takes the last call needed to generate a general answer. Two-draft review needs three available calls. Checked quotations reserve two. The dashboard displays the route and actual calls against the available limit. These interactive controls leave the frozen E01 protocol unchanged.
+
 ## First run without internet • Python 3.11+
 
-From the extracted AIE directory, run one of these commands.
+From the AIE directory, run one of these commands.
 
     bash run.sh --offline --ask 'Solve 3(x + 4) = 2x + 19'
     python3 -S offline.py --ask 'How many tickets?' --notes tickets.txt
@@ -13,7 +32,7 @@ The second example uses your own UTF-8 text file. Use --ask - to read a question
 
 ## Quick start • local MVP
 
-Extract the ZIP and open a terminal in AIE. On Linux or macOS with Python 3.11+ and venv, run
+Open a terminal in the repository. On Linux or macOS with Python 3.11+ and venv, run
 
     bash run.sh
 
