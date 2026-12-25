@@ -18,6 +18,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 import uvicorn
 
 from engine import solve
+from feedback import Feedback
 from knowledge import Memory
 from scorecard import scorecard
 from gateway import Session, Halt, audit, discover
@@ -37,6 +38,11 @@ class Question(BaseModel):
     profile: str = "default"
 
 
+class Rating(BaseModel):
+    action: Literal["helpful","unhelpful","stats","clear"]
+    ticket: str | None = Field(default=None, max_length=32)
+
+
 class Fact(BaseModel):
     profile: str = "default"
     name: str = ""
@@ -45,6 +51,7 @@ class Fact(BaseModel):
 
 def app_for(session=None, memory_path="private/notes.sqlite"):
     memory = Memory(memory_path)
+    ratings = Feedback(Path(memory_path).with_name("feedback.sqlite"))
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "testserver"])
     token = secrets.token_urlsafe(24)
@@ -71,12 +78,23 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
         if request.headers.get("x-aie") != token:
             raise HTTPException(403, "Open the local AIE dashboard.")
         try:
-            return solve(q.question, q.notes, session, q.compare, q.share,
+            result = solve(q.question, q.notes, session, q.compare, q.share,
                          table=q.table, facts=memory.edit(q.profile) if q.recall and q.table is None else {}, web=q.web, review=q.review, mode=q.mode, max_calls=q.max_calls)
+            result["ticket"] = ratings.offer(result)
+            return result
         except Halt as e:
             raise HTTPException(409, str(e)) from None
         except ValueError:
             raise HTTPException(400, "Check input or response format.") from None
+
+    @app.post("/feedback")
+    def feedback(item: Rating, request: Request):
+        if request.headers.get("x-aie") != token:
+            raise HTTPException(403, "Open the local AIE dashboard.")
+        try:
+            return ratings.update(item.action, item.ticket)
+        except ValueError:
+            raise HTTPException(400, "Expired result. Run the question again.") from None
 
     @app.post("/scorecard")
     def report_run(manifest: dict, request: Request):

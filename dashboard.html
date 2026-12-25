@@ -20,7 +20,7 @@ input[type=text]{width:100%;padding:10px;margin:4px 0 8px;background:#0e1820;col
 #links a{display:block;margin:5px 0}
 #csvFile{max-width:100%;margin-bottom:10px;color:#c3d3dc}
 #attachment{color:#83e3c0;overflow-wrap:anywhere}#budget,#reason{background:#0e1820;color:#edf3ef;padding:6px;border-radius:6px}
-#report{margin-bottom:22px}#report summary{font-size:17px;margin:0;color:#edf3ef}
+#report,#localStats{margin-bottom:18px}#report summary{font-size:17px;margin:0;color:#edf3ef}
 #results{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
 th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #32424e}
 td:first-child,th:first-child{text-align:left;color:#83e3c0}
@@ -57,7 +57,13 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <label><input id="share" type="checkbox"> Let model select a quote from notes or Wikipedia</label><p>Questions may leave this device. Avoid private data. Session limit is 12 requests.</p></div>
 <button id="send">Run AIE →</button></section>
 <section aria-live="polite"><b id="route">02 / Result</b><pre id="answer">Ready for a question.</pre><p id="check"></p><div id="links"></div><pre id="breakdown"></pre>
+<div id="votes" hidden><button id="yesVote">Helpful</button> <button id="noVote">Needs work</button>
+<p id="rated">Optional local rating · no answer text stored</p></div>
 <div id="baseline" hidden><hr><b>Raw response</b><pre id="raw"></pre></div><hr><div id="metrics">Ready · No calls yet</div></section></div>
+<section id="localStats"><details><summary>Local feedback</summary>
+<p>All profiles on this device share ratings. Only the route, call and token counts, rating and a random ID are saved when you vote.</p>
+<button id="showVotes">Show breakdown</button> <button id="eraseVotes">Delete all ratings</button>
+<pre id="voteList" aria-live="polite"></pre></details></section>
 <section id="report"><details><summary>03 / Benchmark scorecard</summary>
 <p>Open the saved JSON from a completed pilot or development run. Analysis stays on this computer. Never select a key or credentials file.</p>
 <input type="file" id="runFile" accept=".json,application/json" aria-label="Benchmark manifest">
@@ -97,13 +103,31 @@ $("csvDemo").onclick=()=>{
  $("attachment").textContent="Sample · 4 fictional internship offers";
  $("q").value="Average stipend by city where stipend >= 20000";
 };
-function clear(){detach();$("breakdown").textContent="";$("csvPanel").open=false;$("saved").textContent="";$("links").textContent="";$("mem").open=false;$("key").value="";$("value").value="";$("wiki").checked=false;$("recall").checked=false;for(const id of ["notes","q","answer","check","raw","metrics"])$(id).value!==undefined?$(id).value="":$(id).textContent="";$("route").textContent="02 / Result";$("baseline").hidden=true;$("details").open=false;$("share").checked=false;$("review").checked=false;$("compare").checked=false}
+let ticket=null;
+function resetVote(){ticket=null;$("votes").hidden=true;$("rated").textContent="Optional local rating · no answer text stored"}
+async function feedback(action){
+ const target=ticket;
+ try{
+  const res=await fetch("/feedback",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({action,ticket:target})});
+  if(!res.ok)throw Error("Could not save or load feedback.");
+  const rows=await res.json();
+  $("voteList").textContent=rows.map(r=>r.route+" · "+r.helpful+"/"+r.total+" helpful · "+r.calls+" calls · "+r.tokens+" tokens").join("\n")||"No ratings saved.";
+  if(action==="clear")resetVote();
+  else if(target===ticket && action!=="stats")$("rated").textContent="Saved locally · "+(action==="helpful"?"Helpful":"Needs work")+". Vote again to change.";
+ }catch(e){$("rated").textContent=e.message;$("voteList").textContent=e.message}
+}
+$("yesVote").onclick=()=>feedback("helpful");
+$("noVote").onclick=()=>feedback("unhelpful");
+$("showVotes").onclick=()=>feedback("stats");
+$("eraseVotes").onclick=()=>{if(confirm("Delete all ratings for this installation?"))return feedback("clear")};
+function clear(){resetVote();detach();$("breakdown").textContent="";$("csvPanel").open=false;$("saved").textContent="";$("links").textContent="";$("mem").open=false;$("key").value="";$("value").value="";$("wiki").checked=false;$("recall").checked=false;for(const id of ["notes","q","answer","check","raw","metrics"])$(id).value!==undefined?$(id).value="":$(id).textContent="";$("route").textContent="02 / Result";$("baseline").hidden=true;$("details").open=false;$("share").checked=false;$("review").checked=false;$("compare").checked=false}
 $("reset").onclick=clear;
 $("math").onclick=()=>{clear();$("q").value="17.5% of 847293 × 36"};
 $("chain").onclick=()=>{clear();$("q").value="calc: remaining = stipend - rent - food\nstipend = 25000\nrent = 8000\nfood = 20% of stipend"};
 $("linear").onclick=()=>{clear();$("q").value="Solve 3(x + 4) = 2x + 19"};
 $("doc").onclick=()=>{clear();$("details").open=true;$("q").value="How many tickets remain?";$("notes").value="The train departs at noon.\nOnly 7 tickets remain for Friday."};
 $("send").onclick=async()=>{
+resetVote();
 for(const b of document.querySelectorAll("button"))b.disabled=true;
 $("links").textContent="";$("answer").textContent="Working…";$("breakdown").textContent="";$("baseline").hidden=true;$("check").textContent="";$("metrics").textContent="";
 try{
@@ -117,6 +141,7 @@ const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application
 const r=await res.json();if(!res.ok)throw Error(typeof r.detail==="string"?r.detail:"Check your question.");
 for(const id of ["answer","route","check","raw"])$(id).textContent=r[id]||"";
 $("baseline").hidden=r.raw===null;
+ticket=r.ticket;$("votes").hidden=!ticket;
 $("route").textContent=r.trace.join(" → ");
 const details=[];
 if(r.tasks?.length)details.push("Checklist",...r.tasks.map(t=>"• "+t));
