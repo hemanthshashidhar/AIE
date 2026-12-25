@@ -5,6 +5,7 @@ from calculations import calculate_plan
 from review import deliberate
 from policy import infer, constrained
 from orchestration import planned, strategy
+from python_check import detect
 from knowledge import local, research, select_quote
 import operator
 import re
@@ -121,6 +122,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
 
     needs_model = exact is None and linear is None and not evidence and not web and not notes.strip()
     contract = infer(question) if needs_model else None
+    function = detect(question) if needs_model and not contract else None
     if compare and session is not None:
         if remaining() > int(needs_model):
             result["raw"] = generate(question, "baseline")
@@ -150,16 +152,19 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     elif remaining() == 0:
         result.update(answer="No model calls available. Add notes or use a local calculation.",
                       route="Local only", check="Model budget exhausted")
-    elif contract:
-        trace.append("Explicit output constraints detected")
+    elif contract or function:
+        trace.append("Static Python validation" if function else "Explicit output constraints detected")
         before = result["calls"]
         def formatted(prompt):
             return generate(prompt, "writer" if result["calls"] == before else "revision")
-        answer, issues = constrained(question, contract, formatted, remaining())
+        request = question + "\nReturn only complete Python source." if function else question
+        answer, issues = constrained(request, contract or function, formatted, remaining())
         repaired = result["calls"] - before == 2
-        result.update(answer=answer, route="Format repair" if repaired else "Format check",
-                      format_valid=not issues,
-                      check=" ".join(issues) if issues else "Detected format checks passed. Facts unverified.")
+        label = "Python" if function else "Format"
+        status = ("Python syntax and function structure passed. Code was not run."
+                  if function else "Detected format checks passed. Facts unverified.")
+        result.update(answer=answer, route=label + (" repair" if repaired else " check"),
+                      format_valid=not issues, check=" ".join(issues) if issues else status)
     elif review and remaining() >= 3:
         answer, status = deliberate(question, generate, lambda p: generate(p, "alternative"),
                                     lambda p: generate(p, "judge"))
