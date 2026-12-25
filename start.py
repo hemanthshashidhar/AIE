@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import secrets
 import sys
+from typing import Literal
 import threading
 import webbrowser
 
@@ -31,6 +32,7 @@ class Question(BaseModel):
     web: bool = False
     recall: bool = False
     review: bool = False
+    mode: Literal["adaptive","direct","plan"] = "adaptive"
     max_calls: int = Field(default=4, ge=0, le=4, strict=True)
     profile: str = "default"
 
@@ -70,7 +72,7 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
             raise HTTPException(403, "Open the local AIE dashboard.")
         try:
             return solve(q.question, q.notes, session, q.compare, q.share,
-                         table=q.table, facts=memory.edit(q.profile) if q.recall and q.table is None else {}, web=q.web, review=q.review, max_calls=q.max_calls)
+                         table=q.table, facts=memory.edit(q.profile) if q.recall and q.table is None else {}, web=q.web, review=q.review, mode=q.mode, max_calls=q.max_calls)
         except Halt as e:
             raise HTTPException(409, str(e)) from None
         except ValueError:
@@ -93,6 +95,8 @@ def main():
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--model")
     parser.add_argument("--provider")
+    parser.add_argument("--reviewer", help="Optional second :free model for critiques and alternatives")
+    parser.add_argument("--mode", choices=["adaptive","direct","plan"],default="adaptive")
     parser.add_argument("--ask")
     parser.add_argument("--max-calls", type=int, choices=range(5), default=None, help="LLM calls per interactive question")
     parser.add_argument("--review", action="store_true")
@@ -103,6 +107,8 @@ def main():
     parser.add_argument("--report", type=Path, help="Recompute local pilot or development results")
     parser.add_argument("--benchmark", choices=["smoke", "pilot", "development", "heldout"])
     args = parser.parse_args()
+    if args.reviewer and (not args.live or args.benchmark):
+        parser.error("--reviewer applies only to live interactive questions")
     if args.max_calls is not None and (not args.ask or args.benchmark):
         parser.error("--max-calls applies only to --ask. Use the dashboard selector for interactive requests.")
     if args.report:
@@ -125,7 +131,7 @@ def main():
             print("Remote model:", model, "| Free variants only. No automatic retries.")
             key = os.getenv("OPENROUTER_API_KEY") or getpass("Local OpenRouter key (hidden): ")
             limit = {"smoke":6, "pilot":36, "development":180, "heldout":540}.get(args.benchmark, 12)
-            session = Session(client, key, model, "runs", limit, args.provider)
+            session = Session(client, key, model, "runs", limit, args.provider, reviewer=args.reviewer)
             print("Attempt log:", session.path)
         if args.benchmark:
             from benchmark import benchmark
@@ -139,7 +145,7 @@ def main():
             if args.benchmark == "smoke":
                 print("One-case connectivity check only. No quality claim.")
         elif args.ask:
-            print(json.dumps(solve(args.ask, session=session, compare=args.compare, web=args.wiki, review=args.review, max_calls=4 if args.max_calls is None else args.max_calls), indent=2))
+            print(json.dumps(solve(args.ask, session=session, compare=args.compare, web=args.wiki, review=args.review, mode=args.mode, max_calls=4 if args.max_calls is None else args.max_calls), indent=2))
         else:
             url = "http://127.0.0.1:8765"
             print(url, flush=True)

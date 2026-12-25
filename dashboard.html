@@ -19,16 +19,17 @@ input[type=text]{width:100%;padding:10px;margin:4px 0 8px;background:#0e1820;col
 #saved div{overflow-wrap:anywhere;padding:8px 0}#saved button{margin-left:8px}a{color:#83e3c0}
 #links a{display:block;margin:5px 0}
 #csvFile{max-width:100%;margin-bottom:10px;color:#c3d3dc}
-#attachment{color:#83e3c0;overflow-wrap:anywhere}#budget{background:#0e1820;color:#edf3ef;padding:6px;border-radius:6px}
+#attachment{color:#83e3c0;overflow-wrap:anywhere}#budget,#reason{background:#0e1820;color:#edf3ef;padding:6px;border-radius:6px}
 #report{margin-bottom:22px}#report summary{font-size:17px;margin:0;color:#edf3ef}
 #results{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
 th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #32424e}
 td:first-child,th:first-child{text-align:left;color:#83e3c0}
 #fileStatus{overflow-wrap:anywhere;margin-top:12px}#runFile{max-width:100%}
+#breakdown{color:#becdd8;font-size:14px}
 </style>
 <main><header><strong>AIE <small>/ Workbench</small></strong><b id="mode">SESSION_MODE</b></header>
 <h1>Test an answer.</h1><p id="intro">Try exact arithmetic, equations, memory or text search. Use the examples below to start.</p>
-<div class="row"><button id="math">Calculate a percentage</button><button id="linear">Solve an equation</button><button id="doc">Find evidence in notes</button><button id="csvDemo">Compare stipends</button><button id="reset">Clear</button></div>
+<div class="row"><button id="math">Calculate a percentage</button><button id="chain">Plan a budget</button><button id="linear">Solve an equation</button><button id="doc">Find evidence in notes</button><button id="csvDemo">Compare stipends</button><button id="reset">Clear</button></div>
 <div class="grid"><section><b>01 / Request</b>
 <textarea id="q" aria-label="Question" maxlength="4000">17.5% of 847293 × 36</textarea>
 <details id="csvPanel"><summary>Analyze a CSV locally</summary>
@@ -47,12 +48,15 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <label><input id="recall" type="checkbox"> Search this profile locally</label><br>
 <label><input id="wiki" type="checkbox"> Send question to English Wikipedia</label><br><br>
 <div id="remote" hidden>
+<label>General questions
+<select id="reason"><option value="adaptive">Adaptive</option><option value="direct">Skip planning</option><option value="plan">Plan first</option></select></label>
+<p>Planning uses 2 calls. With 4 available, a critic can request one revision. A configured reviewer may receive your question and draft.</p>
 <label>Model call limit per question
 <select id="budget"><option value="0">0 · No model</option><option value="1">1 · Single call</option><option value="2">2 · Allow repair</option><option value="3">3 · Allow review</option><option value="4" selected>4 · Review and compare</option></select></label><br><label><input id="compare" type="checkbox"> Compare with raw model (one extra call)</label><br>
 <label><input id="review" type="checkbox"> Compare two drafts for general questions (2–3 calls)</label><br>
 <label><input id="share" type="checkbox"> Let model select a quote from notes or Wikipedia</label><p>Questions may leave this device. Avoid private data. Session limit is 12 requests.</p></div>
 <button id="send">Run AIE →</button></section>
-<section aria-live="polite"><b id="route">02 / Result</b><pre id="answer">Ready for a question.</pre><p id="check"></p><div id="links"></div>
+<section aria-live="polite"><b id="route">02 / Result</b><pre id="answer">Ready for a question.</pre><p id="check"></p><div id="links"></div><pre id="breakdown"></pre>
 <div id="baseline" hidden><hr><b>Raw response</b><pre id="raw"></pre></div><hr><div id="metrics">Ready · No calls yet</div></section></div>
 <section id="report"><details><summary>03 / Benchmark scorecard</summary>
 <p>Open the saved JSON from a completed pilot or development run. Analysis stays on this computer. Never select a key or credentials file.</p>
@@ -93,14 +97,15 @@ $("csvDemo").onclick=()=>{
  $("attachment").textContent="Sample · 4 fictional internship offers";
  $("q").value="Average stipend by city where stipend >= 20000";
 };
-function clear(){detach();$("csvPanel").open=false;$("saved").textContent="";$("links").textContent="";$("mem").open=false;$("key").value="";$("value").value="";$("wiki").checked=false;$("recall").checked=false;for(const id of ["notes","q","answer","check","raw","metrics"])$(id).value!==undefined?$(id).value="":$(id).textContent="";$("route").textContent="02 / Result";$("baseline").hidden=true;$("details").open=false;$("share").checked=false;$("review").checked=false;$("compare").checked=false}
+function clear(){detach();$("breakdown").textContent="";$("csvPanel").open=false;$("saved").textContent="";$("links").textContent="";$("mem").open=false;$("key").value="";$("value").value="";$("wiki").checked=false;$("recall").checked=false;for(const id of ["notes","q","answer","check","raw","metrics"])$(id).value!==undefined?$(id).value="":$(id).textContent="";$("route").textContent="02 / Result";$("baseline").hidden=true;$("details").open=false;$("share").checked=false;$("review").checked=false;$("compare").checked=false}
 $("reset").onclick=clear;
 $("math").onclick=()=>{clear();$("q").value="17.5% of 847293 × 36"};
+$("chain").onclick=()=>{clear();$("q").value="calc: remaining = stipend - rent - food\nstipend = 25000\nrent = 8000\nfood = 20% of stipend"};
 $("linear").onclick=()=>{clear();$("q").value="Solve 3(x + 4) = 2x + 19"};
 $("doc").onclick=()=>{clear();$("details").open=true;$("q").value="How many tickets remain?";$("notes").value="The train departs at noon.\nOnly 7 tickets remain for Friday."};
 $("send").onclick=async()=>{
 for(const b of document.querySelectorAll("button"))b.disabled=true;
-$("links").textContent="";$("answer").textContent="Working…";$("baseline").hidden=true;$("check").textContent="";$("metrics").textContent="";
+$("links").textContent="";$("answer").textContent="Working…";$("breakdown").textContent="";$("baseline").hidden=true;$("check").textContent="";$("metrics").textContent="";
 try{
 let table=sample;
 const file=$("csvFile").files?.[0];
@@ -108,11 +113,16 @@ if(file){
  if(file.size>400000)throw Error("Choose a CSV under 400 KB.");
  table=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
 }
-const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({table,question:$("q").value,notes:$("notes").value,compare:$("compare").checked,max_calls:Number($("budget").value),share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
+const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({table,mode:$("reason").value||"adaptive",question:$("q").value,notes:$("notes").value,compare:$("compare").checked,max_calls:Number($("budget").value),share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
 const r=await res.json();if(!res.ok)throw Error(typeof r.detail==="string"?r.detail:"Check your question.");
 for(const id of ["answer","route","check","raw"])$(id).textContent=r[id]||"";
 $("baseline").hidden=r.raw===null;
 $("route").textContent=r.trace.join(" → ");
+const details=[];
+if(r.tasks?.length)details.push("Checklist",...r.tasks.map(t=>"• "+t));
+for(const step of r.steps||[])if(step.depends_on.length)details.push(step.name+" uses "+step.depends_on.join(", "));
+for(const u of r.usage||[])details.push(u.role+" · "+u.model+" · "+u.tokens+" tokens");
+$("breakdown").textContent=details.join("\n");
 for(const src of r.sources){if(src.kind==="wiki"){
  const a=document.createElement("a");a.href=src.url;a.textContent="Wikipedia · "+src.label;a.target="_blank";a.rel="noopener noreferrer";$("links").append(a);
 }}

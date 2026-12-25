@@ -65,11 +65,14 @@ def discover(client):
 
 
 class Session:
-    def __init__(self, client, key, model, directory, limit=12, provider=None, interval=3.2):
+    def __init__(self, client, key, model, directory, limit=12, provider=None, interval=3.2, reviewer=None):
         if not re.fullmatch(r"[\w.-]+/[\w.-]+:free", model) or not key.strip():
             raise ValueError("A free model and local key are required")
         if type(limit) is not int or not 1 <= limit <= 540:
             raise ValueError("Invalid call ceiling")
+        if reviewer is not None and (not re.fullmatch(r"[\w.-]+/[\w.-]+:free", reviewer) or reviewer==model):
+            raise ValueError("Choose a distinct free reviewer")
+        self.reviewer, self.review_route = reviewer, None
         self.client, self.key, self.model = client, key, model
         self.synthetic = isinstance(client._transport, httpx.MockTransport)
         self.provider, self.route, self.limit = provider, None, limit
@@ -86,6 +89,11 @@ class Session:
             return 0 if self.stopped else max(0, self.limit - self.count)
 
     def ask(self, prompt):
+        return self.ask_role(prompt, "writer")
+
+    def ask_role(self, prompt, role):
+        use_reviewer = self.reviewer is not None and role in ("critic", "alternative")
+        model = self.reviewer if use_reviewer else self.model
         with self.lock:
             if self.stopped or self.count >= self.limit:
                 raise Halt("Session stopped or request limit reached.")
@@ -95,7 +103,7 @@ class Session:
                        "max_price": {"prompt": 0, "completion": 0, "request": 0}}
             if self.provider:
                 routing["only"] = [self.provider]
-            payload = {"model": self.model, "provider": routing, "temperature": 0,
+            payload = {"model": model, "provider": routing, "temperature": 0,
                        "max_tokens": 128, "messages": [{"role": "user", "content": prompt}]}
             time.sleep(max(0, self.last + self.interval - time.monotonic()))
             self.count += 1
@@ -116,9 +124,13 @@ class Session:
                 if reply.cost != 0:
                     raise Halt("Unexpected charge. Review provider usage before continuing.")
                 route = (reply.model, reply.provider)
-                if reply.model not in (self.model, self.model.removesuffix(":free")) or (self.route and self.route != route):
+                pinned = self.review_route if use_reviewer else self.route
+                if reply.model not in (model, model.removesuffix(":free")) or (pinned and pinned != route):
                     raise Halt("Model or provider changed. No further requests.")
-                self.route = route
+                if use_reviewer:
+                    self.review_route = route
+                else:
+                    self.route = route
                 recorded["state"] = "ok"
             except BilledFailure as error:
                 recorded["cost"] = str(error.cost)

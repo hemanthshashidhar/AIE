@@ -4,6 +4,7 @@ from algebra import equation
 from calculations import calculate_plan
 from review import deliberate
 from policy import infer, constrained
+from orchestration import planned, strategy
 from knowledge import local, research, select_quote
 import operator
 import re
@@ -48,8 +49,10 @@ def calculate(text):
         return None
 
 
-def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False, max_calls=4, table=None):
+def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False, max_calls=4, table=None, mode="adaptive"):
     start = perf_counter()
+    if mode not in ("adaptive", "direct", "plan"):
+        raise ValueError("Unknown planning mode")
     if not question.strip() or len(question) > 4000 or len(notes) > 40000:
         raise ValueError("Check input size")
     if type(max_calls) is not int or not 0 <= max_calls <= 4:
@@ -95,29 +98,36 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     result = {"sources": evidence, "calls": 0, "tokens": 0, "raw": None,
               "cost_usd": "0", "model": None, "provider": None}
 
-    result.update(call_limit=available, trace=[])
+    result.update(call_limit=available, trace=[], usage=[])
     trace = result["trace"]
 
     def remaining():
         return available - result["calls"]
 
-    def generate(prompt):
+    def generate(prompt, role="writer"):
         if remaining() <= 0:
             raise RuntimeError("Policy exceeded request budget")
-        reply = session.ask(prompt)
+        if callable(getattr(type(session), "ask_role", None)):
+            reply = session.ask_role(prompt, role)
+        else:
+            reply = session.ask(prompt)
+        result["usage"].append(dict(role=role, model=reply.model, provider=reply.provider,
+                                    tokens=reply.tokens))
         result["calls"] += 1
         result["tokens"] += reply.tokens
-        result.update(model=reply.model, provider=reply.provider)
+        if role not in ("critic", "alternative"):
+            result.update(model=reply.model, provider=reply.provider)
         return reply.answer
 
     needs_model = exact is None and linear is None and not evidence and not web and not notes.strip()
     contract = infer(question) if needs_model else None
     if compare and session is not None:
         if remaining() > int(needs_model):
-            result["raw"] = generate(question)
+            result["raw"] = generate(question, "baseline")
             trace.append("Raw comparison requested")
         else:
             trace.append("Skipped comparison to preserve answer budget")
+    path, signals = strategy(question, remaining(), mode)
     if exact is not None:
         result.update(answer=exact, route="Calculator", check="Computed with exact decimal operations")
     elif linear is not None:
@@ -127,7 +137,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         sendable = [d for d in evidence if d["kind"] != "memory"]
         selected = None
         if remaining() >= 2 and share and sendable and not any(d["kind"]=="memory" for d in evidence):
-            selected = select_quote(question, sendable, generate)
+            selected = select_quote(question, sendable, lambda p: generate(p, "source selector"))
         if selected:
             result.update(answer=selected, route="Source quotation",
                           check="Text matches the source. Relevance and factual accuracy unverified.")
@@ -143,14 +153,22 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     elif contract:
         trace.append("Explicit output constraints detected")
         before = result["calls"]
-        answer, issues = constrained(question, contract, generate, remaining())
+        def formatted(prompt):
+            return generate(prompt, "writer" if result["calls"] == before else "revision")
+        answer, issues = constrained(question, contract, formatted, remaining())
         repaired = result["calls"] - before == 2
         result.update(answer=answer, route="Format repair" if repaired else "Format check",
                       format_valid=not issues,
                       check=" ".join(issues) if issues else "Detected format checks passed. Facts unverified.")
     elif review and remaining() >= 3:
-        answer, status = deliberate(question, generate)
+        answer, status = deliberate(question, generate, lambda p: generate(p, "alternative"),
+                                    lambda p: generate(p, "judge"))
         result.update(answer=answer, route="Draft comparison", check=status)
+    elif path == "plan":
+        trace.extend(signals)
+        answer, tasks, status = planned(question, generate, remaining())
+        result.update(answer=answer, tasks=tasks, route="Planned response",
+                      check=status+" Model output remains unverified.")
     else:
         from workflow import check, run
         prompt = question
