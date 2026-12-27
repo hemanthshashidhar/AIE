@@ -2,7 +2,8 @@
 import ast
 from collections import Counter
 from evidence import directive
-from intent import missing_input
+from intent import missing_input, summary_requested
+from excerpts import highlights
 from conversation import select_context
 from algebra import equation
 from quantities import quantity
@@ -88,6 +89,17 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     available = max_calls if session is not None else 0
     if session is not None and isinstance(getattr(session, "remaining", None), int):
         available = min(available, session.remaining)
+    if notes.strip() and summary_requested(question):
+        docs, total, omitted = highlights(notes)
+        answer = "\n".join(d["label"]+" · "+d["text"] for d in docs)
+        detail = f"{len(docs)} of {total} eligible excerpts. Selection can omit context."
+        if omitted:
+            detail += " Skipped " + ", ".join(f"{n} {k}" for k,n in sorted(omitted.items())) + "."
+        route = "Note highlights" if docs else "Clarify"
+        return dict(answer=answer or "No usable excerpts. Check dates or split long passages.",
+                    route=route, trace=["Local notes",route], check=detail, sources=docs,
+                    calls=0, call_limit=0, cost_usd="0", model=None, provider=None, usage=[],
+                    raw=None, tokens=0, seconds=round(perf_counter()-start,4))
     can_use_history = turns and available and facts is None and not web and mode != "math"
     if not notes.strip() and not can_use_history:
         clarification = missing_input(question)

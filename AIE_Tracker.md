@@ -93,3 +93,5 @@ The project owner controls product decisions and spending. Codex maintains the i
 ## Update rule
 
 After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Maintain this tracker in the repository. GitHub main is the canonical release history.
+
+27 December 2026 • Missing-source and local summary checks. 213 tests plus dashboard handlers passed. Tested self-contained commands, prior context, missing source, and local verbatim highlights without remote calls. Corrected a test whose CSV contained escaped newline text. No spending. Next, review ambiguous and contradictory notes before choosing one answer.

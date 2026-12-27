@@ -42,6 +42,10 @@ async function main() {
   el("notes").value="Private appointment at noon";
   assert.equal((await ask("appointment")).calls,0);
   assert.deepEqual(payload.turns,[]);
+  await el("summarizeNotes").onclick();
+  assert.equal(last.route,"Note highlights");
+  assert.equal(last.calls,0);
+  assert.match(el("answer").textContent,/Line 1/);
   el("notes").value="";
   await ask("One more thing");
   assert.doesNotMatch(JSON.stringify(payload.turns),/appointment/);

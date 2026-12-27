@@ -37,7 +37,9 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <input type="file" id="csvFile" accept=".csv,text/csv" aria-label="Choose CSV">
 <button id="removeCsv">Remove</button><p id="attachment"></p>
 <p>Try “list columns”, “count rows” or “average stipend by city where stipend &gt;= 20000”.</p></details>
-<details id="details"><summary>Reference notes · optional</summary><textarea id="notes" aria-label="Reference notes" maxlength="40000" placeholder="Paste plain text here"></textarea></details>
+<details id="details"><summary>Reference notes · optional</summary><textarea id="notes" aria-label="Reference notes" maxlength="40000" placeholder="Paste plain text here"></textarea>
+<button id="summarizeNotes">Select local highlights</button>
+<p>Choose up to four verbatim excerpts. Model calls and Wikipedia are skipped.</p></details>
 <details id="mem"><summary>Local memory · optional</summary>
 <p>Manual entries only. Stored as plain text on this computer. Clear resets the form. Forget deletes an entry. Profiles organize entries and share device access.</p>
 <label>Profile<input type="text" id="profile" maxlength="32" value="default"></label>
@@ -165,6 +167,12 @@ $("math").onclick=()=>{clear();$("q").value="17.5% of 847293 × 36"};
 $("chain").onclick=()=>{clear();$("q").value="calc: remaining = stipend - rent - food\nstipend = 25000\nrent = 8000\nfood = 20% of stipend"};
 $("linear").onclick=()=>{clear();$("q").value="Solve 3(x + 4) = 2x + 19"};
 $("doc").onclick=()=>{clear();$("details").open=true;$("q").value="How many tickets remain?";$("notes").value="The train departs at noon.\nOnly 7 tickets remain for Friday."};
+$("summarizeNotes").onclick=()=>{
+ if(sample!==null||$("csvFile").files?.length){$("attachment").textContent="Remove the CSV to summarize notes.";return}
+ if(!$("notes").value.trim()){$("notes").focus();return}
+ $("q").value="Summarize these notes";
+ return $("send").onclick();
+};
 $("send").onclick=async()=>{
 resetVote();
 for(const b of document.querySelectorAll("button"))b.disabled=true;
