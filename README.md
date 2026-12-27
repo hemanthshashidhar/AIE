@@ -208,3 +208,11 @@ For a local UI behavior check run `python dashboard_check.py` with Node 18+ and 
 ## Local quantities
 
 Try `bash run.sh --offline --ask 'convert 5 miles to km'`, `median of 4, 9, 10, 20`, `15% off 249.50` or `minutes from 23:50 to 00:12 next day`. Overnight intervals require an explicit next day. Times assume a constant offset. Use plain numbers without thousands separators. List operations accept 2–40 values. Conversion supports common length, mass, duration, volume and temperature units. Nonterminating values are displayed as fractions. Unrecognized requests fall through to the normal controller.
+
+## E02 paired tools diagnostic
+
+Run `python tool_trial.py` for the offline check. It reports local attempts, local errors and fallback IDs. It cannot measure a model's accuracy. The twelve questions and rules were frozen in f2c5bb8. E02 is separate from E01.
+
+Only on an authorized connected setup with a free endpoint, quota and credentials configured locally, use `bash run.sh --live --benchmark tools --model MODEL_ID:free --provider PROVIDER` with the actual model and provider identifiers. This explicitly requests twelve remote completions, including one baseline for every locally solvable question. No extra requests are made for the tool arm. The session stops on failure. There is no automatic retry.
+
+Recompute the report locally with `python tool_trial.py runs/NAME.json`. Keep the matching private .jsonl journal alongside the manifest. The reader checks the route, job order, frozen cases, local decisions, tokens and zero recorded charges. It cannot authenticate edited files or independently regrade discarded model text. Use the implementation from the run if local decisions have changed. The actual call count includes all twelve baselines. Projected counts describe using the local tool first and sending only fallback questions to the model. Neither projection establishes financial savings.

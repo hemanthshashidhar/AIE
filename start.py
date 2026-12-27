@@ -142,7 +142,7 @@ def main():
     parser.add_argument("--audit")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--report", type=Path, help="Recompute local pilot or development results")
-    parser.add_argument("--benchmark", choices=["smoke", "pilot", "development", "heldout"])
+    parser.add_argument("--benchmark", choices=["smoke", "pilot", "development", "heldout", "tools"])
     args = parser.parse_args()
     if args.reviewer and (not args.live or args.benchmark):
         parser.error("--reviewer applies only to live interactive questions")
@@ -162,14 +162,20 @@ def main():
     with httpx.Client(trust_env=False) as client:
         session = None
         if args.live and args.max_calls != 0:
-            if args.benchmark in ("development", "heldout") and not (args.model and args.provider):
+            if args.benchmark in ("development", "heldout", "tools") and not (args.model and args.provider):
                 parser.error("Specify both --model and --provider for a pinned benchmark.")
             model = args.model or discover(client)[0]
             print("Remote model:", model, "| Free variants only. No automatic retries.")
             key = os.getenv("OPENROUTER_API_KEY") or getpass("Local OpenRouter key (hidden): ")
-            limit = {"smoke":6, "pilot":36, "development":180, "heldout":540}.get(args.benchmark, 12)
+            limit = {"smoke":6, "tools":12, "pilot":36, "development":180, "heldout":540}.get(args.benchmark, 12)
             session = Session(client, key, model, "runs", limit, args.provider, reviewer=args.reviewer)
             print("Attempt log:", session.path)
+        if args.benchmark == "tools":
+            from tool_trial import run_trial, summarize_trial
+            path = run_trial(session)
+            print("Saved", path)
+            print(json.dumps(summarize_trial(path), indent=2))
+            return
         if args.benchmark:
             from benchmark import benchmark
             path = benchmark(session, args.benchmark)

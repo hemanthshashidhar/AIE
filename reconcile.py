@@ -16,6 +16,11 @@ def reconcile(path):
     if summarize(cases, run["rows"]) != run.get("summary"):
         raise ValueError("Summary differs from the recorded outcomes.")
 
+    return check_journal(path, run)
+
+
+def check_journal(path, run):
+    """Cross-check validated jobs against the sequential attempt log."""
     def event(log, attempt, state):
         line = log.readline()
         if not line.endswith("\n"):
