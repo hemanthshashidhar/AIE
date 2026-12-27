@@ -36,6 +36,15 @@ class Client:
         self._lock = Lock()
         self._closed = False
 
+    def undo(self):
+        """Forget the last remembered exchange. Return its question without sending it."""
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("Client closed")
+            if self._history:
+                return self._history.pop()["question"]
+            return None
+
     def clear(self):
         with self._lock:
             self._history.clear()

@@ -129,3 +129,5 @@ The project owner controls product decisions and spending. Codex maintains the i
 After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Maintain this tracker in the repository. GitHub main is the canonical release history.
 
 27 December 2026 • Context evaluation. 267 tests passed offline. Newest explicit field declarations now take priority for current-value questions. Stale selections fell from eight to zero on eight update cases. Historical requests retained both exchanges. The 40-case check is now part of verify.sh. No inference or spending. Next, check model-adapter verification and caller-controlled context deletion.
+
+27 December 2026 • Conversation undo. 268 offline tests plus local HTTP handlers passed. Verified that removing the last remembered exchange makes no request, preserves prior history and excludes the removed turn from the next prompt. Next, evaluate reliable output handling for malformed and incomplete adapter responses.

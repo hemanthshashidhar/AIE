@@ -58,7 +58,7 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <label><input type="checkbox" autocomplete="off" id="follow"> Remember general model exchanges in this tab</label>
 <p>Up to 4 earlier exchanges may go to the model and optional reviewer on each follow-up. Local results, notes, profile searches and Wikipedia queries are excluded. Switch off to forget.</p>
 <details><summary id="turnCount">0 exchanges in this tab</summary>
-<pre id="turnList"></pre><button id="forgetTurns">Forget conversation</button></details>
+<pre id="turnList"></pre><button id="undoTurn" hidden>Undo last exchange</button> <button id="forgetTurns">Forget conversation</button></details>
 <label>General questions
 <select id="reason"><option value="adaptive">Adaptive</option><option value="direct">Skip planning</option><option value="plan">Plan first</option><option value="math">Math word problem</option></select></label>
 <p>Math mode uses up to 2 calls to choose operations on 2–8 numbers in this question. It ignores chat history. Check the steps before relying on the result.</p>
@@ -124,12 +124,24 @@ $("save").onclick=()=>memory($("key").value,$("value").value);
 $("list").onclick=()=>memory();
 let turns=[],contextVersion=0;
 function showTurns(){
+ $("undoTurn").hidden=turns.length===0;
  $("turnCount").textContent=turns.length+" of 8 exchanges in this tab";
  $("turnList").textContent=turns.map((t,i)=>(i+1)+". "+t.question+"\n"+t.answer).join("\n\n");
 }
 function forgetTurns(){
  contextVersion++;turns=[];$("follow").checked=false;showTurns();
 }
+$("undoTurn").onclick=()=>{
+ if(!turns.length)return;
+ const previous=turns.pop();
+ contextVersion++;
+ showTurns();
+ resetVote();
+ if($("q").value===previous.question)$("q").value="";
+ for(const id of ["answer","raw","metrics","check","breakdown","links"])$(id).textContent="";
+ $("baseline").hidden=true;
+ $("route").textContent="Last exchange removed from context";
+};
 $("forgetTurns").onclick=forgetTurns;
 $("follow").onchange=()=>{if(!$("follow").checked)forgetTurns()};
 window.addEventListener("pagehide",forgetTurns);

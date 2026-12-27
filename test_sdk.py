@@ -89,3 +89,23 @@ class SDK(unittest.TestCase):
         for bad in [dict(model="demo/paid"), dict(provider=""), dict(max_requests=13)]:
             with self.assertRaises(ValueError), openrouter(**dict(base, **bad)):
                 self.fail("Unexpected client")
+
+    def test_undo_affects_only_remembered_history(self):
+        model = session("first", "wrong", "third")
+        c = Client(session=model,remember=True)
+        self.assertIsNone(c.undo())
+        c.ask("Mysuru")
+        c.ask("SECRET")
+        c.ask("2+2")
+        self.assertEqual(c.undo(), "SECRET")
+        self.assertEqual(c.turns,1)
+        self.assertEqual(model.ask.call_count,2)
+        c.ask("follow up")
+        self.assertNotIn("SECRET",model.ask.call_args.args[0])
+        self.assertIn("Mysuru",model.ask.call_args.args[0])
+        self.assertEqual(c.undo(), "follow up")
+        self.assertEqual(c.undo(), "Mysuru")
+        self.assertIsNone(c.undo())
+        c.close()
+        with self.assertRaises(RuntimeError):
+            c.undo()

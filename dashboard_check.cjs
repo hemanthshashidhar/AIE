@@ -61,6 +61,13 @@ async function main() {
   for(let i=0;i<9;i++)await ask("Topic number "+i);
   assert.match(el("turnCount").textContent,/^8 of 8/);
   assert.doesNotMatch(el("turnList").textContent,/Topic number 0/);
+  el("undoTurn").onclick();
+  assert.match(el("turnCount").textContent,/^7 of 8/);
+  assert.equal(el("q").value,"");
+  assert.doesNotMatch(el("turnList").textContent,/Topic number 8/);
+  assert.equal(el("follow").checked,true);
+  await ask("new question after undo");
+  assert.doesNotMatch(JSON.stringify(payload.turns),/Topic number 8/);
   el("forgetTurns").onclick();
   assert.equal(el("turnList").textContent,"");
   el("csvDemo").onclick();
