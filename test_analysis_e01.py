@@ -55,14 +55,31 @@ class Analysis(unittest.TestCase):
 
     def test_manifest_guards(self):
         from analysis_e01 import verified_report
-        from paired import plan
+        from paired import plan, summarize
         cases, rows = demo()
         design = plan(cases)
-        table = {(r["id"],r["arm"]): dict(r, calls=2 if r["arm"] == "fixed" else 1) for r in rows}
+        table = {(r["id"],r["arm"]): dict(r, tokens=5, calls=2 if r["arm"] == "fixed" else 1) for r in rows}
         ordered = [table[j["id"],j["arm"]] for j in design["jobs"]]
-        manifest = dict(mode="observed", seed=24, cases_sha256=design["cases_sha256"],
+        manifest = dict(mode="observed", split="heldout", planned=len(ordered), temperature=0,
+                        max_tokens=128, halt=None, summary=summarize(cases,ordered), seed=24, cases_sha256=design["cases_sha256"],
                         model="test", provider="fixture", rows=ordered)
-        self.assertTrue(verified_report(manifest, cases)["replication_candidate"])
+        result = verified_report(manifest, cases)
+        self.assertTrue(result["replication_candidate"])
+        self.assertEqual(result["usage"]["fixed"]["calls"],180)
+        self.assertEqual(result["usage"]["raw"]["tokens"],450)
+        for name in ("halt","summary","max_tokens","temperature","planned","split"):
+            incomplete = manifest.copy()
+            del incomplete[name]
+            with self.assertRaises(ValueError):
+                verified_report(incomplete,cases)
+        for change in (dict(temperature=False),dict(max_tokens=128.0),dict(split="development"),
+                       dict(planned=30),dict(summary={}),dict(seed=24.0)):
+            with self.assertRaises(ValueError):
+                verified_report(dict(manifest, **change),cases)
+        ordered[0]["tokens"] = True
+        with self.assertRaises(ValueError):
+            verified_report(manifest,cases)
+        ordered[0]["tokens"] = 5
         for key, bad in (("mode","synthetic_only"), ("seed",3), ("provider","unknown"),
                          ("rows",ordered[::-1]), ("halt","timeout"), ("cases_sha256","other")):
             with self.assertRaises(ValueError):

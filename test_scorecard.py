@@ -15,7 +15,7 @@ def fixture(split="pilot"):
     design = plan(development_cases(split))
     rows = [dict(j, model="local",provider="fixture",tokens=20,seconds=1.25,cost="0",
                  calls=2 if j["arm"]=="fixed" else 1, result="wrong") for j in design["jobs"]]
-    return dict(mode="synthetic", split=split, halt=None, rows=rows, planned=len(rows),
+    return dict(mode="synthetic", temperature=0, max_tokens=128, split=split, halt=None, rows=rows, planned=len(rows),
                 model="local",provider="fixture",cases_sha256=design["cases_sha256"],seed=24)
 
 
@@ -86,3 +86,9 @@ class Scorecard(unittest.TestCase):
             client.headers.update({"x-aie":token})
             self.assertEqual(client.post("/scorecard",json=fixture()).json(),scorecard(fixture()))
             self.assertEqual(client.post("/scorecard",json={"split":"heldout"}).status_code,400)
+
+    def test_metadata_and_totals(self):
+        for change in [dict(temperature=False),dict(max_tokens=256),dict(temperature=0.5),
+                       dict(seed=24.0),dict(planned=24.0),dict(summary={})]:
+            with self.assertRaises(ValueError):
+                scorecard(dict(fixture(), **change))

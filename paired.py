@@ -10,6 +10,14 @@ from aie import load_cases, parse_cost
 ARMS = ("raw", "prompt", "fixed", "selective")
 
 
+def require_settings(manifest):
+    """All current experiments use deterministic sampling and one fixed output ceiling."""
+    if (not isinstance(manifest, dict) or type(manifest.get("temperature")) not in (int,float)
+            or manifest["temperature"] != 0 or type(manifest.get("max_tokens")) is not int
+            or manifest["max_tokens"] != 128 or manifest.get("halt", "incomplete") is not None):
+        raise ValueError("Incomplete run or mismatched generation settings")
+
+
 def plan(cases, seed=24):
     rng = Random(seed)
     jobs = []

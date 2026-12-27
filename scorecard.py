@@ -4,7 +4,7 @@ from math import ceil, isfinite
 from statistics import median
 
 from aie import load_cases, parse_cost
-from paired import ARMS, plan, summarize
+from paired import ARMS, plan, require_settings, summarize
 
 
 def development_cases(split):
@@ -17,14 +17,16 @@ def development_cases(split):
 
 
 def validate(manifest, *, allow_smoke=False):
-    if not isinstance(manifest, dict) or manifest.get("mode") not in ("observed", "synthetic"):
+    require_settings(manifest)
+    if manifest.get("mode") not in ("observed", "synthetic"):
         raise ValueError("Expected a benchmark manifest.")
     if allow_smoke and manifest.get("split") == "smoke":
         cases = load_cases()[:1]
     else:
         cases = development_cases(manifest.get("split"))
     design = plan(cases)
-    if (manifest.get("halt","incomplete") is not None or manifest.get("seed") != design["seed"]
+    if (type(manifest.get("seed")) is not int or manifest.get("seed") != design["seed"]
+            or type(manifest.get("planned")) is not int
             or manifest.get("cases_sha256") != design["cases_sha256"]
             or manifest.get("planned") != len(design["jobs"])):
         raise ValueError("Incomplete run or changed dataset.")
@@ -46,7 +48,9 @@ def validate(manifest, *, allow_smoke=False):
             raise ValueError("Invalid latency.")
         if parse_cost(row["cost"]) != 0:
             raise ValueError("Only free-model runs are supported.")
-    summarize(cases,rows)
+    expected_summary = summarize(cases,rows)
+    if "summary" in manifest and manifest["summary"] != expected_summary:
+        raise ValueError("Summary disagrees with observations")
     return cases, {(row["id"],row["arm"]): row for row in rows}
 
 

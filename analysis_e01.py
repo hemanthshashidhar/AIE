@@ -69,24 +69,36 @@ def analyze(cases, rows):
 
 def verified_report(manifest, cases):
     """Validate dataset identity, order and route before comparing observed rows."""
-    from paired import plan
+    from paired import ARMS, plan, require_settings
+    from scorecard import metrics
+    require_settings(manifest)
     design = plan(cases)
-    if manifest.get("mode") != "observed" or manifest.get("halt") is not None:
+    if (manifest.get("mode") != "observed" or manifest.get("split") != "heldout"
+            or type(manifest.get("planned")) is not int or manifest["planned"] != len(design["jobs"])
+            or type(manifest.get("seed")) is not int
+            or not all(isinstance(manifest.get(k),str) and manifest[k].strip() for k in ("model","provider"))):
         raise ValueError("A complete observed run is required")
     if manifest.get("seed") != design["seed"] or manifest.get("cases_sha256") != design["cases_sha256"]:
         raise ValueError("Evaluation design mismatch")
-    rows = manifest["rows"]
-    if [{"id": r["id"], "arm": r["arm"]} for r in rows] != design["jobs"]:
+    rows = manifest.get("rows")
+    if (not isinstance(rows, list) or not all(isinstance(r,dict) for r in rows)
+            or [{"id": r.get("id"), "arm": r.get("arm")} for r in rows] != design["jobs"]):
         raise ValueError("Execution order mismatch")
     for r in rows:
-        if any(r[key] != manifest[key] for key in ("model", "provider")):
+        if type(r.get("tokens")) is not int or not 0 <= r["tokens"] <= 10_000_000:
+            raise ValueError("Invalid recorded tokens")
+        if any(r.get(key) != manifest[key] for key in ("model", "provider")):
             raise ValueError("Route mismatch")
         maximum = 1 if r["arm"] in ("raw", "prompt") else 2
         if type(r["calls"]) is not int or not 1 <= r["calls"] <= maximum:
             raise ValueError("Call count mismatch")
         if r["arm"] == "fixed" and r["result"] != "failed" and r["calls"] != 2:
             raise ValueError("Fixed repair missing")
-    return analyze(cases, rows)
+    if manifest.get("summary") != summarize(cases,rows):
+        raise ValueError("Saved totals do not match the observations")
+    report = analyze(cases, rows)
+    report["usage"] = {arm:metrics([r for r in rows if r["arm"] == arm]) for arm in ARMS}
+    return report
 
 
 if __name__ == "__main__":
@@ -101,5 +113,8 @@ if __name__ == "__main__":
     data = Path(__file__).with_name("heldout_v1.json").read_bytes()
     if hashlib.sha256(data).hexdigest() != "ff04f97d28207da207822524de0ff0368534e24761cd1540abdd388f40173fc1":
         parser.error("Frozen benchmark changed")
-    print(json.dumps(verified_report(json.loads(args.manifest.read_text(encoding="utf8")),
-                                     json.loads(data)), indent=2))
+    try:
+        report = verified_report(json.loads(args.manifest.read_text(encoding="utf8")), json.loads(data))
+    except (OSError, KeyError, TypeError, ValueError, ArithmeticError, RecursionError):
+        parser.error("Expected a complete observed E01 held-out manifest with consistent usage.")
+    print(json.dumps(report, indent=2))

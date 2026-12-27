@@ -12,6 +12,7 @@ from aie import grade, parse_cost
 from benchmark import save
 from engine import solve
 from ledger import parse_events
+from paired import require_settings
 from reconcile import match_entries
 
 DIGEST = "8fa1e7e01053b87290583457e62da4fcaf7e7374927b078ad8a202c265a9c7ff"
@@ -104,12 +105,13 @@ def summarize_trial(path, run=None):
 
 
 def paired_report(run, journal):
-    if len(journal) > 200000 or not isinstance(run, dict) or run.get("journal_sha256") != hashlib.sha256(journal).hexdigest():
+    require_settings(run)
+    if len(journal) > 200000 or run.get("journal_sha256") != hashlib.sha256(journal).hexdigest():
         raise ValueError("Journal does not match this run")
     questions = cases()
-    if (not isinstance(run, dict) or run.get("split") != "tools-v1"
-            or run.get("mode") not in ("synthetic", "observed") or run["halt"] is not None
-            or run["cases_sha256"] != DIGEST or run["temperature"] != 0 or run["max_tokens"] != 128
+    if (run.get("split") != "tools-v1"
+            or run.get("mode") not in ("synthetic", "observed")
+            or run["cases_sha256"] != DIGEST
             or not isinstance(run["rows"], list) or len(run["rows"]) != len(questions)
             or not isinstance(run["requested_provider"], str) or not run["requested_provider"].strip()
             or not isinstance(run["requested_model"], str) or not run["requested_model"].endswith(":free")):

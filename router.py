@@ -45,8 +45,6 @@ def compare(runs, question="", max_calls=2):
     tables = {}
     for run in runs:
         if (not isinstance(run, dict) or run.get("split") != "development"
-                or type(run.get("temperature")) not in (int, float)
-                or run["temperature"] != 0 or run.get("max_tokens") != 128
                 or run.get("mode") != runs[0].get("mode")):
             raise ValueError("Require matching development runs and generation settings.")
         cases, table = validate(run)
