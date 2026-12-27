@@ -75,3 +75,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Source-checkout Python SDK. The standard-library client, mock pinned free route, context cleanup, request limits, isolation and concurrent callers passed. 177 offline tests and the simulated dashboard passed. No model service or spending. Next, verify release behavior from a clean archive and make the local checks reproducible.
 
 27 December 2026 • Offline quick check. 181 offline tests passed. `bash run.sh --check` requires no installed packages, accepts no live option and prints the weak router coverage alongside local results. Added LF rules for byte-stable benchmark fixtures. No provider usage. Next, review input and budget safeguards across public interfaces.
+
+27 December 2026 • Budget admission and consent. 185 offline tests passed. Shared limits now power a no-network preview and live admission checks. Ambiguous actions, abbreviated live flags, string consent flags and hidden-input fallback were tested. No credits spent. Next, test failure accounting and improve the provider-neutral interface.

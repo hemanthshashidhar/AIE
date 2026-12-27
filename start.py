@@ -1,6 +1,7 @@
 """Start AIE locally. No API use without --live."""
 import argparse
-from getpass import getpass
+from getpass import getpass, GetPassWarning
+import warnings
 import json
 import os
 from pathlib import Path
@@ -13,11 +14,12 @@ import webbrowser
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 import uvicorn
 
 from engine import solve
+from limits import SIZES, preview
 from feedback import Feedback
 from knowledge import Memory
 from scorecard import scorecard
@@ -35,11 +37,11 @@ class Question(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     table: str | None = Field(default=None, max_length=400000)
     notes: str = Field(default="", max_length=40000)
-    compare: bool = False
-    share: bool = False
-    web: bool = False
-    recall: bool = False
-    review: bool = False
+    compare: StrictBool = False
+    share: StrictBool = False
+    web: StrictBool = False
+    recall: StrictBool = False
+    review: StrictBool = False
     mode: Literal["adaptive","direct","plan"] = "adaptive"
     max_calls: int = Field(default=4, ge=0, le=4, strict=True)
     profile: str = "default"
@@ -128,22 +130,43 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    action = parser.add_mutually_exclusive_group()
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--model")
     parser.add_argument("--provider")
     parser.add_argument("--reviewer", help="Optional second :free model for critiques and alternatives")
     parser.add_argument("--mode", choices=["adaptive","direct","plan"],default="adaptive")
-    parser.add_argument("--ask")
+    action.add_argument("--ask")
     parser.add_argument("--max-calls", type=int, choices=range(5), default=None, help="LLM calls per interactive question")
     parser.add_argument("--review", action="store_true")
     parser.add_argument("--wiki", action="store_true", help="Send question to English Wikipedia")
     parser.add_argument("--compare", action="store_true")
-    parser.add_argument("--audit")
+    action.add_argument("--audit")
     parser.add_argument("--no-browser", action="store_true")
-    parser.add_argument("--report", type=Path, help="Recompute local pilot or development results")
-    parser.add_argument("--benchmark", choices=["smoke", "pilot", "development", "heldout", "tools"])
+    action.add_argument("--report", type=Path, help="Recompute local pilot or development results")
+    action.add_argument("--benchmark", choices=SIZES)
+    parser.add_argument("--request-cap", type=int, help="Refuse a benchmark above this attempt ceiling")
     args = parser.parse_args()
+    if args.ask is not None and not args.ask.strip():
+        parser.error("Provide a nonempty question")
+    if args.request_cap is not None and not args.benchmark:
+        parser.error("--request-cap applies to benchmarks only")
+    if args.benchmark:
+        try:
+            plan = preview(args.benchmark, args.request_cap)
+        except ValueError as error:
+            parser.error(str(error))
+        if not plan["fits_cap"]:
+            parser.error("Benchmark exceeds your request cap. No requests sent.")
+        if args.wiki or args.review or args.compare:
+            parser.error("Interactive switches cannot modify a benchmark")
+    if args.live and (args.report is not None or args.audit is not None):
+        parser.error("Audit and report are offline actions")
+    if args.provider is not None and not args.provider.strip():
+        parser.error("Supply a nonempty provider")
+    if args.model is not None and not args.model.strip():
+        parser.error("Supply a nonempty model")
     if args.reviewer and (not args.live or args.benchmark):
         parser.error("--reviewer applies only to live interactive questions")
     if args.max_calls is not None and (not args.ask or args.benchmark):
@@ -162,12 +185,19 @@ def main():
     with httpx.Client(trust_env=False) as client:
         session = None
         if args.live and args.max_calls != 0:
-            if args.benchmark in ("development", "heldout", "tools") and not (args.model and args.provider):
+            if args.benchmark and plan["pinned_route_required"] and not (args.model and args.provider):
                 parser.error("Specify both --model and --provider for a pinned benchmark.")
             model = args.model or discover(client)[0]
             print("Remote model:", model, "| Free variants only. No automatic retries.")
-            key = os.getenv("OPENROUTER_API_KEY") or getpass("Local OpenRouter key (hidden): ")
-            limit = {"smoke":6, "tools":12, "pilot":36, "development":180, "heldout":540}.get(args.benchmark, 12)
+            key = os.getenv("OPENROUTER_API_KEY")
+            if not key:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", GetPassWarning)
+                    try:
+                        key = getpass("Local OpenRouter key (hidden): ")
+                    except (GetPassWarning, EOFError):
+                        parser.error("Hidden input unavailable. Configure credentials securely on the local machine.")
+            limit = plan["maximum_attempts"] if args.benchmark else 12
             session = Session(client, key, model, "runs", limit, args.provider, reviewer=args.reviewer)
             print("Attempt log:", session.path)
         if args.benchmark == "tools":

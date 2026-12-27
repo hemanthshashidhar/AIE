@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from aie_sdk import Client
+from limits import SIZES, preview
 from evidence_eval import evaluate
 from tool_trial import preflight
 from wording import coverage
@@ -52,7 +53,27 @@ def check():
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--plan", choices=SIZES, help="Preview a benchmark without sending requests")
+    parser.add_argument("--request-cap", type=int, help="Check this many remaining attempts")
     args = parser.parse_args()
+    if args.plan:
+        try:
+            info = preview(args.plan, args.request_cap)
+        except ValueError as exc:
+            parser.error(str(exc))
+        if args.json:
+            print(json.dumps(info, indent=2))
+        else:
+            print("{benchmark} · {questions} questions · {jobs} jobs".format(**info))
+            print("Requests for completion · {minimum_for_completion} to {maximum_attempts}".format(**info))
+            if info["pinned_route_required"]:
+                print("Live use requires a pinned model and provider.")
+            if not info["fits_cap"]:
+                print("Maximum exceeds your request cap. Live run would be refused.")
+            print("Offline preview · 0 requests sent · provider quota unknown")
+        return int(not info["fits_cap"])
+    if args.request_cap is not None:
+        parser.error("--request-cap requires --plan")
     try:
         data = check()
     except (OSError, ValueError, KeyError, TypeError, ArithmeticError, RecursionError):
