@@ -13,7 +13,8 @@ import webbrowser
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, StrictBool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 import uvicorn
@@ -36,6 +37,7 @@ class Turn(BaseModel):
 class Question(BaseModel):
     turns: list[Turn] = Field(default_factory=list, max_length=8)
     question: str = Field(min_length=1, max_length=4000)
+    document: str | None = Field(default=None, min_length=1, max_length=40000)
     table: str | None = Field(default=None, max_length=400000)
     notes: str = Field(default="", max_length=40000)
     compare: StrictBool = False
@@ -67,6 +69,11 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
     token = secrets.token_urlsafe(24)
     template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf8")
 
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request, exc):
+        # Avoid reflecting private document text or prompts in validation errors.
+        return JSONResponse({"detail":"Invalid input type, length or option."}, status_code=422)
+
     @app.get("/")
     def home():
         return HTMLResponse(template.replace("SESSION_TOKEN", token).replace(
@@ -88,6 +95,13 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
         if request.headers.get("x-aie") != token:
             raise HTTPException(403, "Open the local AIE dashboard.")
         try:
+            if q.document is not None:
+                if q.table is not None or q.notes.strip() or not q.document.strip() or "\0" in q.document:
+                    raise HTTPException(400, "Choose one nonempty plain text document without other sources.")
+                result = solve(q.question, notes=q.document, max_calls=0)
+                result["trace"].insert(0, "Private document")
+                result["ticket"] = ratings.offer(result)
+                return result
             result = solve(q.question, q.notes, session, q.compare, q.share,
                          table=q.table, facts=memory.edit(q.profile) if q.recall and q.table is None else None,
                          web=q.web, review=q.review, mode=q.mode, max_calls=q.max_calls,

@@ -26,7 +26,7 @@ async function main() {
     return {ok: response.ok, json: async () => last};
   };
   const script = html.split("<script>")[1].split("</script>")[0];
-  vm.runInNewContext(script, {document, window, fetch:request});
+  vm.runInNewContext(script, {document, window, TextDecoder, fetch:request});
   async function ask(text) {
     last=null;
     el("q").value=text;
@@ -91,6 +91,15 @@ async function main() {
   assert.equal(el("passage").children[1].textContent,"open");
   el("reset").onclick();
   assert.equal(el("citation").hidden,true);
+  el("docFile").files=[{name:"confidential.md",size:80,
+    arrayBuffer:async()=>new TextEncoder().encode("City: ಬೆಂಗಳೂರು").buffer}];
+  el("compare").checked=true;el("share").checked=true;el("wiki").checked=true;
+  const docResult=await ask("fields: city");
+  assert.equal(docResult.fields.city,"ಬೆಂಗಳೂರು");
+  assert.equal(docResult.calls,0);
+  assert.deepEqual(Object.keys(payload).sort(),["document","question"]);
+  el("docFile").files=[];
+  el("removeDoc").onclick();
   const [manifest, journal]=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
   el("pairFiles").files=[{name:"a.json",size:manifest.length,text:async()=>manifest},
                         {name:"a.jsonl",size:journal.length,text:async()=>journal}];

@@ -286,3 +286,7 @@ A shared OpenRouter session processes model-enabled questions in sequence. This 
 ## Checking a quotation
 
 When a model selects a supported span, the dashboard opens its source and highlights the exact match. Repeated or partial-word spans are rejected. If common English qualifiers such as “not” or “except” occur outside the selection, AIE shows the entire retrieved snippet in the answer. This rule can miss context or show more than necessary. Verify the original document. The API citation uses a one-based source index and zero-based Unicode code point offsets with an exclusive end.
+
+## Private document questions
+
+Open **Reference notes** and select one local UTF-8 .txt or .md file of up to 40,000 characters. Ask a question, choose local highlights or use the fields command. Remove the file before using a CSV or pasted notes. The browser sends the question and file content to the local server in memory. The file name is omitted. The API uses a separate document field that disables model requests, web lookup, profile recall and conversation history even if other switches are enabled. No document text is stored by AIE. Remove the attachment or clear the form when finished. Use Clear to remove the displayed answer as well.
