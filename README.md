@@ -190,3 +190,9 @@ The E01 v1 dataset has 90 cases across 15 template families, distinct from devel
 For a completed observed run, use python analysis_e01.py runs/manifest.json. The manifest needs mode "observed", seed 24, the cases_sha256 from paired.plan on the parsed frozen cases, pinned model and provider, and rows in planned order. Each row needs id, arm, model, provider, calls, result (correct, wrong or failed), decimal USD cost as a string, and total elapsed seconds as a number. Sum both attempts for repaired jobs. Unknown charges invalidate the run. The CLI checks consistency but cannot authenticate how a manifest was produced.
 
 No observed manifest exists. Analysis unit tests use placeholder IDs and fictional observations only. The predeclared gates in EXPERIMENTS.md govern interpretation.
+
+## Evidence controls
+
+Prefix a reference note line with `[archived]` to omit it, or `[until 2027-01-15]` to include it through that date on the local computer. Invalid expiry dates are omitted. AIE reports counts for these and for instruction-like passages it skips. Untagged notes can still be outdated.
+
+Local search requires identifiers such as F4, room 7 or team B to match within a returned snippet. Ask about one identifier at a time. This conservative filter can miss relevant passages phrased differently. A small rule set also screens common override instructions in notes and Wikipedia excerpts. It cannot identify every harmful or misleading passage. Keep excerpt sharing off for private documents. Run `python -S evidence_eval.py` to reproduce the source selection checks.

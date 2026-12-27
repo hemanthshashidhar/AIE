@@ -1,5 +1,7 @@
 """Local AIE engine. No calls until a live session is explicitly configured."""
 import ast
+from collections import Counter
+from evidence import directive
 from algebra import equation
 from calculations import calculate_plan
 from review import deliberate
@@ -87,13 +89,20 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     evidence = []
     warning = ""
     if exact is None and linear is None:
-        evidence = local(question, notes, facts or {})
+        skipped = Counter()
+        evidence = local(question, notes, facts or {}, skipped=skipped)
         if web:
             import httpx
             try:
-                evidence += research(question)
+                for doc in research(question):
+                    if directive(doc["text"]):
+                        skipped["instruction-like"] += 1
+                    else:
+                        evidence.append(doc)
             except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError):
                 warning = "Wikipedia unavailable. "
+        if skipped:
+            warning += "Omitted sources (" + ", ".join(f"{n} {key}" for key, n in skipped.items()) + "). "
     if web and session is None and exact is None and linear is None and not warning and not evidence:
         warning = "No Wikipedia matches. "
     result = {"sources": evidence, "calls": 0, "tokens": 0, "raw": None,
