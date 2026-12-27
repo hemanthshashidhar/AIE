@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from aie import parse_cost
+from ledger import attempts
 from paired import summarize
 from scorecard import validate
 
@@ -21,33 +21,23 @@ def reconcile(path):
 
 def check_journal(path, run):
     """Cross-check validated jobs against the sequential attempt log."""
-    def event(log, attempt, state):
-        line = log.readline()
-        if not line.endswith("\n"):
-            raise ValueError("Missing or truncated journal event.")
-        record = json.loads(line)
-        if (not isinstance(record, dict) or type(record.get("attempt")) is not int
-                or record["attempt"] != attempt or record.get("state") != state):
-            raise ValueError("Unexpected journal sequence.")
-        return record
-
+    entries = list(attempts(path.with_suffix(".jsonl")))
     calls = total = 0
-    with path.with_suffix(".jsonl").open(encoding="utf8") as log:
-        for job in run["rows"]:
-            tokens = 0
-            for _ in range(job["calls"]):
-                calls += 1
-                event(log, calls, "started")
-                result = event(log, calls, "ok")
-                if (parse_cost(result.get("cost")) != 0
-                        or type(result.get("tokens")) is not int or result["tokens"] < 0):
-                    raise ValueError("Invalid usage or unexpected charge.")
-                tokens += result["tokens"]
-            if tokens != job["tokens"]:
-                raise ValueError("Job token mismatch.")
-            total += tokens
-        if log.read(1):
-            raise ValueError("Unmatched journal entries.")
+    for job in run["rows"]:
+        tokens = 0
+        for _ in range(job["calls"]):
+            if calls >= len(entries):
+                raise ValueError("Missing journal entries.")
+            _, state, cost, count = entries[calls]
+            if state != "ok" or cost != 0 or count is None:
+                raise ValueError("Invalid usage or unexpected charge.")
+            calls += 1
+            tokens += count
+        if tokens != job["tokens"]:
+            raise ValueError("Job token mismatch.")
+        total += tokens
+    if calls != len(entries):
+        raise ValueError("Unmatched journal entries.")
     return dict(mode=run["mode"], split=run["split"], jobs=len(run["rows"]),
                 calls=calls, tokens=total, recorded_cost="0", matched=True)
 

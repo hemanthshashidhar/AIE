@@ -24,7 +24,8 @@ from feedback import Feedback
 from knowledge import Memory
 from scorecard import scorecard
 from router import compare as compare_routes
-from gateway import Session, Halt, audit, discover
+from gateway import Session, Halt, discover
+from ledger import usage
 
 
 class Turn(BaseModel):
@@ -178,8 +179,12 @@ def main():
             parser.error("Provide a complete pilot or development JSON file.")
         return
     if args.audit:
-        print(audit(args.audit))
-        return
+        try:
+            report = usage(args.audit)
+        except (OSError, ValueError, TypeError, ArithmeticError, RecursionError):
+            parser.error("Unreadable or inconsistent attempt journal. Check usage before retrying.")
+        print(json.dumps(report, indent=2))
+        raise SystemExit(int(report["needs_attention"]))
     if args.benchmark and not args.live:
         parser.error("Benchmark requires explicit --live")
     with httpx.Client(trust_env=False) as client:

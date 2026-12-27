@@ -25,27 +25,10 @@ def append(path, row):
 
 
 def audit(path):
-    """Detect incomplete attempts without assuming they were free to retry."""
-    pending, closed, unknown, failed = set(), set(), [], []
-    with open(path, encoding="utf8") as file:
-        for line in file:
-            if not line.endswith("\n"):
-                raise ValueError("Truncated journal")
-            row = json.loads(line)
-            i = row["attempt"]
-            if row["state"] == "started" and i not in pending | closed:
-                pending.add(i)
-            elif row["state"] in ("ok", "failed") and i in pending:
-                if row["state"] == "failed":
-                    failed.append(i)
-                if row.get("cost") is None:
-                    unknown.append(i)
-                pending.remove(i)
-                closed.add(i)
-            else:
-                raise ValueError("Invalid attempt sequence")
-    return {"closed": len(closed), "unresolved": sorted(pending),
-            "failed": failed, "unknown_cost": unknown}
+    """Compatibility view of journal status."""
+    from ledger import usage
+    report = usage(path)
+    return {key:report[key] for key in ("closed", "unresolved", "failed", "unknown_cost")}
 
 
 def discover(client):
