@@ -86,7 +86,7 @@ The dashboard shows the checklist, selected route and role usage. A checklist is
 
 ### Python checks
 
-Requests such as “Write a Python function named total to sum a list” trigger a local syntax and top-level function check. The checker accepts a single code block or bare Python and rejects some simple stubs. If a call remains after an invalid answer, one targeted repair is allowed. An explicit JSON, word or bullet contract takes priority. Code is never executed. A passing result does not imply safe or correct behavior.
+Requests such as “Write a Python function named total to sum a list” trigger a local syntax and top-level function check. The checker accepts a single code block or bare Python and rejects some common stubs. For an explicit signature such as `scale(x, factor=2)`, it compares parameter names, order, kinds and simple literal defaults. It can also require async def or reject import statements when explicitly requested. It skips signature comparison for complex defaults, nested parentheses or unsupported declarations. It does not check type annotations. If a call remains after an invalid answer, one targeted repair is allowed. An explicit JSON, word or bullet contract takes priority. Code is never executed. A passing result does not imply safe or correct behavior.
 
 ### Feedback
 

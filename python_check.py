@@ -6,9 +6,35 @@ import re
 import warnings
 
 
+def _parameters(args):
+    def names(items):
+        return tuple(arg.arg for arg in items)
+
+    def defaults(items):
+        return tuple(ast.dump(value) if value is not None else None for value in items)
+
+    return (names(args.posonlyargs), names(args.args), defaults(args.defaults),
+            args.vararg.arg if args.vararg else None, names(args.kwonlyargs),
+            defaults(args.kw_defaults), args.kwarg.arg if args.kwarg else None)
+
+
+def _placeholder(node):
+    if isinstance(node, ast.Pass):
+        return True
+    if isinstance(node, ast.Return):
+        return isinstance(node.value, ast.Constant) and node.value.value is Ellipsis
+    if isinstance(node, ast.Raise):
+        exc = node.exc.func if isinstance(node.exc, ast.Call) else node.exc
+        return isinstance(exc, ast.Name) and exc.id == "NotImplementedError"
+    return False
+
+
 @dataclass(frozen=True)
 class FunctionRequest:
     name: str | None
+    parameters: tuple | None = None
+    asynchronous: bool = False
+    no_imports: bool = False
 
     def errors(self, answer):
         source = answer.strip()
@@ -38,17 +64,23 @@ class FunctionRequest:
                 return [f"Define exactly one top-level Python function named {self.name}."]
         if not defs:
             return ["Include a top-level Python function."]
+        if self.no_imports and any(isinstance(n, (ast.Import,ast.ImportFrom)) for n in ast.walk(tree)):
+            return ["Remove import statements as requested."]
         for node in defs:
+            if self.asynchronous and not isinstance(node,ast.AsyncFunctionDef):
+                return ["Define the requested function with async def."]
+            if self.parameters is not None and _parameters(node.args) != self.parameters:
+                return ["Match the requested parameter names, order, kinds and defaults."]
             body = [n for n in node.body if not (isinstance(n,ast.Expr) and
                     isinstance(n.value,ast.Constant) and (isinstance(n.value.value,str) or n.value.value is Ellipsis))]
-            if not body or all(isinstance(n,ast.Pass) for n in body):
+            if not body or all(_placeholder(n) for n in body):
                 return ["Implement the function instead of returning an empty stub."]
         return []
 
 
 def detect(question):
     match = re.match(r"^(?:please\s+)?(?:write|implement|generate|create|return|give me)\s+"
-                     r"(?:(?:a|an|the|only)\s+)*python(?: 3)?\s+function\b",question.strip(),re.I)
+                     r"(?:(?:a|an|the|only)\s+)*(?:(async|asynchronous)\s+)?python(?: 3)?\s+(?:(async|asynchronous)\s+)?function\b",question.strip(),re.I)
     if not match:
         return None
     rest = question.strip()[match.end():]
@@ -57,4 +89,20 @@ def detect(question):
     explicit = re.match(r"\s+(?:(?:called|named)\s+`?|`)([A-Za-z_]\w*)",rest,re.I)
     signature = re.match(r"\s+([A-Za-z_]\w*)\s*\(", rest)
     name = (explicit or signature)[1] if explicit or signature else None
-    return FunctionRequest(None if name and keyword.iskeyword(name) else name)
+    if name and keyword.iskeyword(name):
+        name = None
+    parameters = None
+    if name:
+        suffix = rest[(explicit or signature).start(1)+len(name):]
+        declared = re.match(r"\s*\(([^()\n]{0,256})\)", suffix)
+        if declared:
+            try:
+                header = ast.parse("def requested(" + declared[1] + "): pass")
+                args = header.body[0].args
+                # Only interpret signatures whose defaults are literals.
+                if all(isinstance(v, ast.Constant) or v is None for v in args.defaults + args.kw_defaults):
+                    parameters = _parameters(args)
+            except (SyntaxError, TypeError, ValueError, RecursionError):
+                pass
+    no_imports = bool(re.search(r"\b(?:without (?:any )?imports|no imports|do not import)\b",rest,re.I))
+    return FunctionRequest(name, parameters, bool(match[1] or match[2]), no_imports)
