@@ -25,6 +25,8 @@ class Fixture:
     def ask(self, prompt):
         self.prompts.append(prompt)
         answer = '[["mul","n0","n1"]]' if prompt.startswith("Translate the numeric") else "simulated answer"
+        if prompt.startswith("Choose a passage"):
+            answer = json.dumps(dict(source=1,quote="open"))
         return SimpleNamespace(answer=answer, tokens=7, model="fixture", provider="local")
 
 

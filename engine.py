@@ -15,7 +15,7 @@ from review import deliberate
 from policy import infer, constrained
 from orchestration import planned, strategy
 from python_check import detect
-from knowledge import local, research, select_quote
+from knowledge import local, research, select_span
 import operator
 import re
 from decimal import Decimal, DecimalException, localcontext
@@ -221,10 +221,15 @@ def _solve(question, notes, session, compare, share, facts, web, review,
         sendable = [d for d in evidence if d["kind"] != "memory"]
         selected = None
         if remaining() >= 2 and share and sendable and not any(d["kind"]=="memory" for d in evidence):
-            selected = select_quote(question, sendable, lambda p: generate(p, "source selector"))
+            selected = select_span(question, sendable, lambda p: generate(p, "source selector"))
         if selected:
-            result.update(answer=selected, route="Source quotation",
-                          check="Text matches the source. Relevance and factual accuracy unverified.")
+            source = sendable[selected["source"]-1]["text"]
+            negated = selected["show_context"]
+            display = source if negated else selected["quote"]
+            result.update(answer=f"{selected['label']} · {display}", citation=selected,
+                          route="Passage context" if negated else "Source quotation",
+                          check=("Possible omitted qualifier. Showing the passage. " if negated else "")
+                          + "Text matches the source. Relevance and factual accuracy unverified.")
         else:
             result.update(answer="\n".join(d["label"]+" · "+d["text"] for d in evidence),
                           route="Passage retrieval", check="Matching passages only. No verified answer.")

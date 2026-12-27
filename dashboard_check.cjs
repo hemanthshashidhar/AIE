@@ -13,7 +13,9 @@ async function main() {
   el("profile").value="default";
   el("mode").textContent="Fixture";
   const handlers = {};
-  const document = {getElementById: el, querySelectorAll: () => []};
+  const document = {getElementById: el, querySelectorAll: () => [],
+   createElement:tag=>({tag,textContent:""})};
+  el("passage").append=(...children)=>{el("passage").children=children};
   const window = {addEventListener: (event, fn) => {handlers[event]=fn}};
   let last, payload;
   const request = async (path, options) => {
@@ -79,6 +81,16 @@ async function main() {
   assert.equal(record.fields.ticket,"007");
   assert.equal(record.calls,0);
   assert.match(el("breakdown").textContent,/departure · Line 4/);
+  el("notes").value="🕰 The counter is not open after 5.";
+  el("share").checked=true;
+  const quote=await ask("Is the counter open?");
+  assert.equal(quote.citation.quote,"open");
+  assert.equal(el("citation").open,true);
+  assert.equal(el("passage").children[0],"🕰 The counter is not ");
+  assert.equal(el("passage").children[1].tag,"mark");
+  assert.equal(el("passage").children[1].textContent,"open");
+  el("reset").onclick();
+  assert.equal(el("citation").hidden,true);
   const [manifest, journal]=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
   el("pairFiles").files=[{name:"a.json",size:manifest.length,text:async()=>manifest},
                         {name:"a.jsonl",size:journal.length,text:async()=>journal}];

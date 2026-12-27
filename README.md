@@ -282,3 +282,7 @@ Try “Return JSON with exactly these keys: city and country.” or “Return a 
 Select **Extract fields** in the dashboard or ask `fields: city, ticket, departure` with one field per note line, such as `City: Mysuru`, `Ticket: 007` and `Departure: 08:15`. Each value is copied as a string, preserving leading zeros. AIE returns a JSON answer, a fields object and the corresponding source line numbers. Keys match case-insensitively. Request 1–12 distinct keys. Missing or conflicting values block the entire record. Only eligible lines of 700 characters or fewer are considered. This mode ignores saved memory, previous exchanges and external services. It checks correspondence with the notes, not truth.
 
 A shared OpenRouter session processes model-enabled questions in sequence. This keeps the calls needed for one answer together. Other live requests may wait for a busy session. Requests with a zero model-call limit bypass the model lock. A stopped session does not automatically retry or switch providers.
+
+## Checking a quotation
+
+When a model selects a supported span, the dashboard opens its source and highlights the exact match. Repeated or partial-word spans are rejected. If common English qualifiers such as “not” or “except” occur outside the selection, AIE shows the entire retrieved snippet in the answer. This rule can miss context or show more than necessary. Verify the original document. The API citation uses a one-based source index and zero-based Unicode code point offsets with an exclusive end.

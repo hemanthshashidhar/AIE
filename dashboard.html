@@ -17,6 +17,8 @@ hr{border:none;border-top:1px solid #32424e;margin:20px 0}#metrics{font:13px/1.8
 @media(max-width:740px){.grid{grid-template-columns:1fr}section{padding:16px}}
 input[type=text]{width:100%;padding:10px;margin:4px 0 8px;background:#0e1820;color:inherit;border:1px solid #425663;border-radius:8px}
 #saved div{overflow-wrap:anywhere;padding:8px 0}#saved button{margin-left:8px}a{color:#83e3c0}
+#passage{border-left:3px solid #83e3c0;margin:12px 0;padding-left:12px;font-size:15px}
+mark{color:#112221;background:#b2eed9;padding:1px 2px}
 #links a{display:block;margin:5px 0}
 #csvFile,#routeFiles,#pairFiles{max-width:100%;margin-bottom:10px;color:#c3d3dc}
 #attachment{color:#83e3c0;overflow-wrap:anywhere}#budget,#reason,#routeLimit{background:#0e1820;color:#edf3ef;padding:6px;border-radius:6px}
@@ -63,7 +65,7 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <label><input id="review" type="checkbox"> Compare two drafts for general questions (2–3 calls)</label><br>
 <label><input id="share" type="checkbox"> Let model select a quote from notes or Wikipedia</label><p>Questions may leave this device. Avoid private data. Session limit is 12 requests.</p></div>
 <button id="send">Run AIE →</button></section>
-<section aria-live="polite"><b id="route">02 / Result</b><pre id="answer">Ready for a question.</pre><p id="check"></p><div id="links"></div><pre id="breakdown"></pre>
+<section aria-live="polite"><b id="route">02 / Result</b><pre id="answer">Ready for a question.</pre><p id="check"></p><details id="citation" hidden><summary id="sourceTitle">Source context</summary><pre id="passage"></pre></details><div id="links"></div><pre id="breakdown"></pre>
 <div id="votes" hidden><button id="yesVote">Helpful</button> <button id="noVote">Needs work</button>
 <p id="rated">Optional local rating · no answer text stored</p></div>
 <div id="baseline" hidden><hr><b>Raw response</b><pre id="raw"></pre></div><hr><div id="metrics">Ready · No calls yet</div></section></div>
@@ -145,7 +147,25 @@ $("csvDemo").onclick=()=>{
  $("q").value="Average stipend by city where stipend >= 20000";
 };
 let ticket=null;
-function resetVote(){ticket=null;$("votes").hidden=true;$("rated").textContent="Optional local rating · no answer text stored"}
+function resetCitation(){
+ $("citation").hidden=true;$("citation").open=false;
+ $("sourceTitle").textContent="Source context";$("passage").textContent="";
+}
+function showCitation(result){
+ resetCitation();
+ const span=result.citation;
+ if(!span)return;
+ const doc=result.sources[span.source-1];
+ if(!doc||doc.label!==span.label)return;
+ const chars=Array.from(doc.text);
+ if(chars.slice(span.start,span.end).join("")!==span.quote)return;
+ const mark=document.createElement("mark");
+ mark.textContent=span.quote;
+ $("sourceTitle").textContent="Source context · "+doc.label;
+ $("passage").append(chars.slice(0,span.start).join(""),mark,chars.slice(span.end).join(""));
+ $("citation").hidden=false;$("citation").open=true;
+}
+function resetVote(){resetCitation();ticket=null;$("votes").hidden=true;$("rated").textContent="Optional local rating · no answer text stored"}
 async function feedback(action){
  const target=ticket;
  try{
@@ -200,6 +220,7 @@ if(follow&&$("follow").checked&&r.context_eligible&&r.calls>0){
  turns.push({question,answer:r.answer});turns=turns.slice(-8);showTurns();
 }
 for(const id of ["answer","route","check","raw"])$(id).textContent=r[id]||"";
+showCitation(r);
 $("baseline").hidden=r.raw===null;
 ticket=r.ticket;$("votes").hidden=!ticket;
 $("route").textContent=r.trace.join(" → ");

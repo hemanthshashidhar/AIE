@@ -117,7 +117,7 @@ def citation_fields(pairs):
     return fields
 
 
-def select_quote(question, docs, generate):
+def select_span(question, docs, generate):
     """Model can only select a verbatim excerpt, never introduce extra claims."""
     sources = [d["text"] for d in docs]
     if any(d.get("kind") == "memory" for d in docs) or any(map(directive, sources)):
@@ -137,8 +137,26 @@ def select_quote(question, docs, generate):
             index, quote = obj["source"],obj["quote"]
             if (type(index) is int and 1 <= index <= len(docs) and isinstance(quote,str)
                     and quote.strip() and quote in sources[index-1]):
-                return f"{docs[index-1]['label']} · {quote}"
+                text = sources[index-1]
+                pos = text.index(quote)
+                end = pos + len(quote)
+                if (text.find(quote,pos+1) != -1
+                        or (pos and text[pos-1].isalnum() and quote[0].isalnum())
+                        or (end < len(text) and text[end].isalnum() and quote[-1].isalnum())):
+                    raise ValueError("Select a unique complete span")
+                outside = text[:pos]+" "+text[end:]
+                qualifier = re.search(r"\b(?:not|no|never|cannot|without|unless|except)\b|n['’]t\b",
+                                      outside, re.I)
+                return dict(source=index, quote=quote, start=pos, end=end, show_context=bool(qualifier),
+                            label=docs[index-1]["label"])
         except (ValueError,KeyError,TypeError,RecursionError):
             pass
-        request += "\nInvalid citation. Copy a literal span with its correct source ID or return {}."
+        request += "\nInvalid citation. Copy a unique, literal span of whole words with its correct source ID or return {}."
     return None
+
+def select_quote(question, docs, generate):
+    span = select_span(question, docs, generate)
+    if not span:
+        return None
+    display = docs[span["source"]-1]["text"] if span["show_context"] else span["quote"]
+    return f"{span['label']} · {display}"
