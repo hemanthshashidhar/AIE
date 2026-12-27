@@ -24,7 +24,8 @@ class Fixture:
 
     def ask(self, prompt):
         self.prompts.append(prompt)
-        return SimpleNamespace(answer="simulated answer", tokens=7, model="fixture", provider="local")
+        answer = '[["mul","n0","n1"]]' if prompt.startswith("Translate the numeric") else "simulated answer"
+        return SimpleNamespace(answer=answer, tokens=7, model="fixture", provider="local")
 
 
 def main():

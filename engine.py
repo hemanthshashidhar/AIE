@@ -5,6 +5,7 @@ from evidence import directive
 from conversation import select_context
 from algebra import equation
 from quantities import quantity
+from math_tool import operands, request_plan
 from calculations import calculate_plan
 from review import deliberate
 from policy import infer, constrained
@@ -56,7 +57,7 @@ def calculate(text):
 
 def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False, max_calls=4, table=None, mode="adaptive", turns=()):
     start = perf_counter()
-    if mode not in ("adaptive", "direct", "plan"):
+    if mode not in ("adaptive", "direct", "plan", "math"):
         raise ValueError("Unknown planning mode")
     if not question.strip() or len(question) > 4000 or len(notes) > 40000:
         raise ValueError("Check input size")
@@ -119,7 +120,9 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         return available - result["calls"]
 
     needs_model = not computed and not evidence and not web and not notes.strip()
-    eligible = needs_model and facts is None and available > 0
+    math_mode = mode == "math" and needs_model
+    inputs = operands(question) if math_mode else []
+    eligible = needs_model and not math_mode and facts is None and available > 0
     context, positions = select_context(question, turns) if eligible and turns else ("", [])
     result.update(context_eligible=eligible, context_positions=positions)
     if positions:
@@ -150,7 +153,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
 
     contract = infer(question) if needs_model else None
     function = detect(question) if needs_model and not contract else None
-    if compare and session is not None:
+    if compare and session is not None and (not math_mode or inputs):
         if remaining() > int(needs_model):
             result["raw"] = generate(question, "baseline")
             trace.append("Raw comparison requested")
@@ -176,6 +179,20 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         else:
             result.update(answer="\n".join(d["label"]+" · "+d["text"] for d in evidence),
                           route="Passage retrieval", check="Matching passages only. No verified answer.")
+    elif math_mode:
+        steps = request_plan(question, inputs, generate, remaining()) if inputs else None
+        if steps:
+            result.update(answer=steps[-1]["value"], route="Model-assisted arithmetic",
+                          inputs=inputs, steps=steps,
+                          check="Exact arithmetic. The model chose the steps. Verify the interpretation.")
+        else:
+            if not inputs:
+                detail = "Use 2–8 unsigned numbers. Use plain decimals and attach % directly."
+            elif not available:
+                detail = "A model call is needed to choose operations. A local calc: plan also works."
+            else:
+                detail = "No usable arithmetic plan. Restate the quantities or supply a calc: plan."
+            result.update(answer=detail, route="Clarify", check="No numeric answer returned.")
     elif session is None or web or notes.strip():
         result.update(answer="No matching passage or supported exact calculation. Add relevant notes or revise the question.",
                       route="Clarify", check="No supporting evidence")

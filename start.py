@@ -43,7 +43,7 @@ class Question(BaseModel):
     web: StrictBool = False
     recall: StrictBool = False
     review: StrictBool = False
-    mode: Literal["adaptive","direct","plan"] = "adaptive"
+    mode: Literal["adaptive","direct","plan","math"] = "adaptive"
     max_calls: int = Field(default=4, ge=0, le=4, strict=True)
     profile: str = "default"
 
@@ -150,7 +150,7 @@ def main():
     parser.add_argument("--model")
     parser.add_argument("--provider")
     parser.add_argument("--reviewer", help="Optional second :free model for critiques and alternatives")
-    parser.add_argument("--mode", choices=["adaptive","direct","plan"],default="adaptive")
+    parser.add_argument("--mode", choices=["adaptive","direct","plan","math"],default="adaptive")
     action.add_argument("--ask")
     parser.add_argument("--max-calls", type=int, choices=range(5), default=None, help="LLM calls per interactive question")
     parser.add_argument("--review", action="store_true")

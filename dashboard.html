@@ -53,7 +53,8 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <details><summary id="turnCount">0 exchanges in this tab</summary>
 <pre id="turnList"></pre><button id="forgetTurns">Forget conversation</button></details>
 <label>General questions
-<select id="reason"><option value="adaptive">Adaptive</option><option value="direct">Skip planning</option><option value="plan">Plan first</option></select></label>
+<select id="reason"><option value="adaptive">Adaptive</option><option value="direct">Skip planning</option><option value="plan">Plan first</option><option value="math">Math word problem</option></select></label>
+<p>Math mode uses up to 2 calls to choose operations on 2–8 numbers in this question. It ignores chat history. Check the steps before relying on the result.</p>
 <p>Planning uses 2 calls. With 4 available, a critic can request one revision. A configured reviewer may receive your question and draft.</p>
 <label>Model call limit per question
 <select id="budget"><option value="0">0 · No model</option><option value="1">1 · Single call</option><option value="2">2 · Allow repair</option><option value="3">3 · Allow review</option><option value="4" selected>4 · Review and compare</option></select></label><br><label><input id="compare" type="checkbox"> Compare with raw model (one extra call)</label><br>
@@ -176,7 +177,7 @@ if(file){
  table=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
 }
 const question=$("q").value,version=contextVersion,profile=$("profile").value;
-const follow=live&&$("follow").checked&&table===null&&!$("recall").checked&&!$("wiki").checked&&!$("notes").value.trim();
+const follow=live&&$("reason").value!=="math"&&$("follow").checked&&table===null&&!$("recall").checked&&!$("wiki").checked&&!$("notes").value.trim();
 const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({table,mode:$("reason").value||"adaptive",question,turns:follow?turns:[],notes:$("notes").value,compare:$("compare").checked,max_calls:Number($("budget").value),share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
 const r=await res.json();if(!res.ok)throw Error(typeof r.detail==="string"?r.detail:"Check your question.");
 if(profile!==$("profile").value||version!==contextVersion){
@@ -191,7 +192,13 @@ ticket=r.ticket;$("votes").hidden=!ticket;
 $("route").textContent=r.trace.join(" → ");
 const details=[];
 if(r.tasks?.length)details.push("Checklist",...r.tasks.map(t=>"• "+t));
-for(const step of r.steps||[])if(step.depends_on.length)details.push(step.name+" uses "+step.depends_on.join(", "));
+if(r.inputs)details.push("Inputs",r.inputs.map((v,i)=>"n"+i+" = "+v).join(" · "));
+for(const step of r.steps||[]){
+ if(step.operation){
+  const op={add:"+",sub:"−",mul:"×",div:"÷"}[step.operation];
+  details.push(step.name+" = "+step.depends_on.join(" "+op+" ")+" = "+step.value);
+ }else if(step.depends_on.length)details.push(step.name+" uses "+step.depends_on.join(", "));
+}
 for(const u of r.usage||[])details.push(u.role+" · "+u.model+" · "+u.tokens+" tokens");
 $("breakdown").textContent=details.join("\n");
 for(const src of r.sources){if(src.kind==="wiki"){
