@@ -2,6 +2,7 @@
 import ast
 from collections import Counter
 from evidence import directive
+from intent import missing_input
 from conversation import select_context
 from algebra import equation
 from quantities import quantity
@@ -87,6 +88,14 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     available = max_calls if session is not None else 0
     if session is not None and isinstance(getattr(session, "remaining", None), int):
         available = min(available, session.remaining)
+    can_use_history = turns and available and facts is None and not web and mode != "math"
+    if not notes.strip() and not can_use_history:
+        clarification = missing_input(question)
+        if clarification:
+            return dict(answer=clarification, route="Clarify", check="Missing source or comparison items",
+                        trace=["Missing input", "Clarify"], sources=[], calls=0, call_limit=available,
+                        tokens=0, raw=None, cost_usd="0", model=None, provider=None, usage=[],
+                        seconds=round(perf_counter()-start,4))
     exact = calculate(question)
     linear = equation(question) if exact is None else None
     measured = quantity(question) if exact is None and linear is None else None
