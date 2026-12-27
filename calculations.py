@@ -68,7 +68,7 @@ def _value(node, expr, values):
     return result
 
 
-def _format(value):
+def format_value(value):
     from decimal import Decimal, localcontext
     with localcontext() as ctx:
         ctx.prec = 60
@@ -89,7 +89,7 @@ def calculate_plan(text):
         for name,(expr,root,deps) in steps.items():
             if name not in values and all(d in values for d in deps):
                 values[name] = _value(root,expr,values)
-                order.append(dict(name=name,depends_on=deps,value=_format(values[name])))
+                order.append(dict(name=name,depends_on=deps,value=format_value(values[name])))
         if previous == len(values):
             raise ValueError("Circular dependency. Remove the loop between definitions.")
     return order

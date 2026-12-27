@@ -4,6 +4,7 @@ from collections import Counter
 from evidence import directive
 from conversation import select_context
 from algebra import equation
+from quantities import quantity
 from calculations import calculate_plan
 from review import deliberate
 from policy import infer, constrained
@@ -87,9 +88,11 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         available = min(available, session.remaining)
     exact = calculate(question)
     linear = equation(question) if exact is None else None
+    measured = quantity(question) if exact is None and linear is None else None
+    computed = exact is not None or linear is not None or measured is not None
     evidence = []
     warning = ""
-    if exact is None and linear is None:
+    if not computed:
         skipped = Counter()
         evidence = local(question, notes, facts or {}, skipped=skipped)
         if web:
@@ -104,7 +107,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
                 warning = "Wikipedia unavailable. "
         if skipped:
             warning += "Omitted sources (" + ", ".join(f"{n} {key}" for key, n in skipped.items()) + "). "
-    if web and session is None and exact is None and linear is None and not warning and not evidence:
+    if web and session is None and not computed and not warning and not evidence:
         warning = "No Wikipedia matches. "
     result = {"sources": evidence, "calls": 0, "tokens": 0, "raw": None,
               "cost_usd": "0", "model": None, "provider": None}
@@ -115,7 +118,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     def remaining():
         return available - result["calls"]
 
-    needs_model = exact is None and linear is None and not evidence and not web and not notes.strip()
+    needs_model = not computed and not evidence and not web and not notes.strip()
     eligible = needs_model and facts is None and available > 0
     context, positions = select_context(question, turns) if eligible and turns else ("", [])
     result.update(context_eligible=eligible, context_positions=positions)
@@ -158,6 +161,9 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         result.update(answer=exact, route="Calculator", check="Computed with exact decimal operations")
     elif linear is not None:
         result.update(answer=linear[0], route="Linear solver", check=linear[1])
+    elif measured:
+        answer, route, check = measured
+        result.update(answer=answer, route=route, check=check)
     elif evidence:
         # Local memories never leave the device, even when passage sharing is enabled.
         sendable = [d for d in evidence if d["kind"] != "memory"]

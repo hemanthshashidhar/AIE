@@ -204,3 +204,7 @@ Enable **Remember general model exchanges in this tab** in live mode to keep up 
 The model, optional reviewer and raw comparison receive the selected context. That increases prompt tokens and may share information with another provider. No local note, memory search, Wikipedia or CSV result enters the conversation list. Changing profiles, clearing the form, navigating away or switching the option off discards the list. This does not revoke data already sent to a provider. Earlier messages are untrusted and may still influence a model.
 
 For a local UI behavior check run `python dashboard_check.py` with Node 18+ and the usual Python dependencies. This runs the dashboard handlers against a loopback model fixture with simulated page controls. Visual layout requires a browser.
+
+## Local quantities
+
+Try `bash run.sh --offline --ask 'convert 5 miles to km'`, `median of 4, 9, 10, 20`, `15% off 249.50` or `minutes from 23:50 to 00:12 next day`. Overnight intervals require an explicit next day. Times assume a constant offset. Use plain numbers without thousands separators. List operations accept 2–40 values. Conversion supports common length, mass, duration, volume and temperature units. Nonterminating values are displayed as fractions. Unrecognized requests fall through to the normal controller.
