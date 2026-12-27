@@ -1,6 +1,19 @@
 # AIE • Adaptive Intelligence Engine
 
-Start with AIE_Tracker.md for status and ROADMAP.md for milestones. EXPERIMENTS.md defines how we measure changes.
+AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.8 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
+
+[Tracker](AIE_Tracker.md) · [Roadmap](ROADMAP.md) · [Experiment register](EXPERIMENTS.md)
+
+| Goal | From the repository root |
+|---|---|
+| Check the installation without network access | `bash run.sh --check` |
+| Try local arithmetic | `bash run.sh --offline --ask '12.5% off 800'` |
+| Launch the dashboard | `bash run.sh` installs dependencies on first use |
+| Estimate the pilot's request ceiling offline | `bash run.sh --check --plan pilot` |
+| Test E02 local coverage | `python3 -S tool_trial.py` |
+| Embed in another Python application | [Python client](#python-client) |
+
+Use a trusted personal computer. The dashboard listens on loopback. Model calls require live mode. Wikipedia lookup is a separate optional network action. Never share keys, private records or run logs.
 
 ## Install or update
 
@@ -15,9 +28,9 @@ For subsequent releases, run `git pull --ff-only` from the checkout on main. Sto
 
 Run `bash run.sh --check` or `python -S doctor.py` from this directory. This path skips installation, model discovery, requests and credentials. Add `--json` for automation. It checks five local tasks, frozen source selection and E02 decisions. Low routing coverage is displayed separately because it is an experimental finding. To run the full test suite with dependencies installed, use `python -m unittest -v`. The optional Node handler test is `python dashboard_check.py`.
 
-## Workbench 0.8 • Python client
+## Python client
 
-From a source checkout on Python 3.10+, use the built-in tools without a server, model or third-party packages.
+From a source checkout on Python 3.11+, use the built-in tools without a server, model or third-party packages.
 
 ```python
 from aie_sdk import Client
@@ -79,7 +92,7 @@ Requests such as “Write a Python function named total to sum a list” trigger
 
 Helpful and Needs work are optional. Voting stores only a random ID, route, model call and token counts, and rating in private/feedback.sqlite. The latest vote for each result replaces its predecessor. Only the last 128 result IDs in the current process accept new votes. Local feedback shows totals across all profiles and lets you erase them. No rating is used for automatic training or to change live routing. Shared devices are not isolated across users.
 
-## Workbench 0.4 • Local data questions
+## Local data questions
 
 Launch with `bash run.sh` and select **Compare stipends** to try a fictional four-row dataset. Or attach a UTF-8, comma-separated file and ask a question. Attached tables take priority over all other routes, including on errors. Neither the file nor the question goes to a model or web search. The dashboard sends the file to the local server for that request only.
 
@@ -101,7 +114,7 @@ Replace NAME with the ID printed at completion, or open the JSON file in the das
 
 A complete 30-case development run additionally supplies a leave-one-out analysis. For each question the system chooses a strategy using only the other nine questions in its known category. It compares this with selecting one strategy from the other 29 questions. Ranking prefers more correct answers, then fewer calls, fewer tokens and finally the declared arm order. This assumes known category labels and does not measure a classifier. The scores do not change live behavior. Pilot results do not train a policy. The scorecard rejects held-out data, which has its own analysis command.
 
-## Interactive controls • 0.3
+## Interactive controls
 
 The dashboard and POST /ask accept a model-call budget of 0 through 4 per question. The API parameter is `max_calls`. The session ceiling still applies. Set 0 to skip inference. Wikipedia has its own opt-in switch. For completely offline use, use the offline CLI below.
 
@@ -133,13 +146,13 @@ To use OpenRouter, choose one of these commands. Enter the key in your terminal 
     bash run.sh --live
     bash run.sh --live --benchmark smoke
 
-The first launches the interactive dashboard with an optional raw comparison. The second sends a single development case through four strategies with up to six free requests. It writes redacted records in runs/ and exits. No paid model fallback. Free requests use account quota. Availability and zero-price routing must be verified with your account. Use a dedicated restricted key. If authentication, rate limits or route changes stop the run, check logs before retrying. The workspace used for packaging cannot reach OpenRouter.
+The first launches the interactive dashboard with an optional raw comparison. The second sends a single development case through four strategies with up to six free requests. It writes redacted records in runs/ and exits. No paid model fallback. Free requests use account quota. Availability and zero-price routing must be verified with your account. Use a dedicated restricted key. If authentication, rate limits or route changes stop the run, check logs before retrying.
 
 By default the first free text model ordered by instruction label and name is used. To specify a route, add --model 'vendor/model:free' --provider 'provider-slug' with valid current IDs. Model responses are capped at 128 tokens. Inputs are sent to the selected remote provider in live mode. Keep private data out of questions. Note excerpts are sent only if enabled. No model text is executed. The comparison checkbox sends the original question even for calculator tasks.
 
 The local engine supports exact decimal calculations, one-variable linear equations and ranked passages. It has no general web crawler, arbitrary code execution or automatic training.
 
-### 0.2 workbench
+### Examples and limits
 
 - Try `Solve 3(x + 4) = 2x + 19`. The solver substitutes the result back into both sides using exact fractions. Integer coefficients, x, parentheses and constant divisors are supported. More complicated syntax may fall through to another route.
 - Open Local memory and save a key like `editor` and value like `VS Code`. Enable profile search and ask “my editor?”. Save the same key to replace it. Choose Forget to delete it. The SQLite file lives in private/notes.sqlite. Profiles group records, they do not authenticate users. Use a trusted single-user machine. Conversation turns are never written to the profile database. Entries are never automatically appended to remote prompts.
@@ -158,11 +171,11 @@ For the larger live experiments pass --live --benchmark development or --live --
 
 Inspect an attempt log with bash run.sh --audit runs/NAME.jsonl. A start without a terminal event means the request may have reached the provider. Check account usage before starting a new run. The companion .json manifest is atomically replaced after each completed job. Interrupted runs remain incomplete and are excluded from analysis. There is no automatic replay or resume. Reconcile uncertain charges manually. Do not publish logs. A private local run directory is recommended.
 
-## Architecture and decisions • 24 December 2026
+## Architecture
 
-Use an API-only model boundary. Keep prompt and grading key separate. One controller will pick the next permitted action using remaining calls, cost, time and check results. Start with direct answers and per-task rules. Keep provider calls separate from independent graders. Later, compare a learned policy to the rules offline before enabling it.
+The CLI, dashboard and SDK call `engine.solve`. The engine gives attached tables and explicit calculations priority. It can retrieve local evidence or use an optional model to produce, inspect and revise one answer. Provider requests pass through a capped session. Text from the model never goes to a shell or Python interpreter for execution.
 
-Use Python and JSON until concurrent access or retrieval warrants a database. Keep versioned plain-text tracking for portability. This snapshot includes source files without the Git database.
+SQLite stores user-entered memory and opt-in feedback locally. Separate JSON files hold experiment metadata, grades and usage. The frozen E01 evaluation uses its own policies, while E02 measures the arithmetic tools in isolation. The offline selector struggled on paraphrases and does not control live routing.
 
 ## Research starting points
 

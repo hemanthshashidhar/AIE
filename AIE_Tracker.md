@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**27 December 2026 · Checkpoint 14 · Workbench 0.7**
+**27 December 2026 · Checkpoint 15 · Workbench 0.8**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -38,11 +38,19 @@ The project owner controls product decisions and spending. Codex maintains the i
 | 03x | Offline model and strategy selector | Passed with fixtures | Compare 2–6 development runs, excluding each question across models |
 | 03y | Dashboard routing preview | Passed offline | Token-protected API, budget control, fallback display and wording sensitivity |
 | 03z | Journal reconciliation | Passed with mocks | Smoke and full development jobs matched against individual attempts |
+| 07 | Wording transfer | Negative result | Zero of 30 rewrites met the matching threshold. No automatic selection |
+| 08 | Source selection | Passed on development examples | 20 of 20 expected line sets after filtering |
+| 09 | Short conversation context | Passed with mocks | Isolated, bounded tab and SDK histories |
+| 10 | Local quantities | Passed offline | Conversions, lists, intervals and discounts |
+| 11 | E02 paired tools | Ready for measurement | 8 of 12 answered locally. No paired live result |
+| 12 | Source SDK | Passed offline | Local-only and capped mock provider paths |
+| 13 | Admission and recovery | Passed offline | Offline preview, hard ceilings, journal inspection and paired validation |
+| 14 | Model-selected arithmetic | Passed with mocks | Limited operations and numeric references. Intent interpretation unverified |
 | 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
 | 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
 | 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
 
-**Next session** — Read AGENTS.md. Check origin/main and run the free smoke benchmark on an authorized machine with OpenRouter access. Keep the held-out split untouched until route and quota are confirmed. No private prompts or secrets in fixtures.
+**Next session** — Read AGENTS.md and compare the checkout with GitHub main. With authorized access, prioritize the pinned free smoke check, verify the journal and confirm remaining quota before the E02 diagnostic. Otherwise expand offline ambiguity and refusal checks. Keep the held-out split untouched. Do not spend credits or save private content in fixtures.
 
 ## Results
 
@@ -55,10 +63,6 @@ The project owner controls product decisions and spending. Codex maintains the i
 25 December 2026 • 100 offline tests passed on Python 3.12. The CSV demo and scorecard ran against the local HTTP server with a stub browser DOM. Synthetic responses validated data handling only. No live model requests or spending. Next, collect an authorized smoke result and check quota for the pilot.
 
 25 December 2026 • Workbench 0.5. 127 tests passed on Python 3.12, including a seeded set of 500 arithmetic plans. Local HTTP and JavaScript handlers were exercised with mock models and a stub DOM. No provider requests or spend. The E01 benchmark remains unchanged. Next, verify live usage and quota when authorized. Track interactive planning separately from E01.
-
-## Update rule
-
-After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Maintain this tracker in the repository. GitHub main is the canonical release history.
 
 25 December 2026 • Workbench 0.6. All 141 offline tests passed on Python 3.12. Two simulated development runs exercised 240 jobs. A local HTTP test with Node and a stub DOM checked route previews, budget changes and invalid selection. No visual browser check. The test client emitted a deprecation warning. The text selector lost support for 27 of 30 prompts without repeated format instructions. Keep recommendations offline. Next offline research step is an independent set of natural paraphrases to test generalization. Prioritize the same-model smoke and pilot when authorized. No credits spent or live model gains measured.
 
@@ -83,3 +87,9 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • E02 dashboard. 192 offline tests and the Node handler check passed. The tool report now checks a journal fingerprint before matching individual usage. Matching totals with a changed journal were rejected. No live models or spend. Next, run clean release checks and review documentation.
 
 27 December 2026 • Bounded arithmetic tool requests. 203 offline tests plus local dashboard checks passed. The planner selects references and four permitted operations. Invalid outputs are discarded, with one optional correction. Tested 500 seeded discounts, forged numbers, unused inputs, cycles by forward reference, size limits and refusal. Model behavior was simulated. No spend. Next, validate local release and test more cases where necessary information is missing.
+
+27 December 2026 • Checkpoint 15. 203 tests on Python 3.12 and the dashboard handler test passed from a clean export. Quick diagnostics and offline SDK used standard Python only. No live inference, published user data or credits. Browser layout unverified. Live quality, provider latency and comparative savings remain unknown.
+
+## Update rule
+
+After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Maintain this tracker in the repository. GitHub main is the canonical release history.
