@@ -105,3 +105,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Source-linked field extraction. 231 tests and the dashboard simulation passed. One hundred shuffled six-field examples preserved exact values and source labels. Missing and conflicting values blocked partial output. No network or spending. Next, strengthen release checks for untrusted inputs and route accounting.
 
 27 December 2026 • Interactive output budget. 236 offline tests and dashboard handlers passed. Configurable 32–1,024 tokens per call, default 128. Provider-reported length stops flag the affected role and prevent history reuse. Both experiments reject overrides. No live usage or credits. Next, review interaction between completion limits and retry budgets.
+
+27 December 2026 • Second offline routing test. 240 tests passed. The alternative classifier matched four categories, missed one and abstained 25 times. It incorrectly accepted two unrelated controls. Retained offline diagnostics only. No API use or spending. Next, review failure handling in planning and format correction under limited budgets.
