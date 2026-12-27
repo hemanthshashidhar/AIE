@@ -22,6 +22,10 @@ def reconcile(path):
 def check_journal(path, run):
     """Cross-check validated jobs against the sequential attempt log."""
     entries = list(attempts(path.with_suffix(".jsonl")))
+    return match_entries(run, entries)
+
+
+def match_entries(run, entries):
     calls = total = 0
     for job in run["rows"]:
         tokens = 0

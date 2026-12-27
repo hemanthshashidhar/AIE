@@ -117,6 +117,19 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
         except (ValueError, KeyError, TypeError, ArithmeticError, OverflowError):
             raise HTTPException(400, "Select a complete, matching pilot or development JSON run.") from None
 
+    @app.post("/tool-report")
+    def report_tools(payload: dict, request: Request):
+        if request.headers.get("x-aie") != token:
+            raise HTTPException(403, "Open the local AIE dashboard.")
+        from tool_trial import paired_report
+        try:
+            journal = payload["journal"]
+            if not isinstance(journal, str) or len(journal) > 200000:
+                raise ValueError("Invalid journal")
+            return paired_report(payload["manifest"], journal.encode("utf8"))
+        except (ValueError, KeyError, TypeError, ArithmeticError, RecursionError):
+            raise HTTPException(400, "Expected matching completed E02 files.") from None
+
     @app.post("/routing")
     def routing(payload: dict, request: Request):
         if request.headers.get("x-aie") != token:

@@ -28,29 +28,33 @@ def _event(stream):
 def attempts(path):
     """Each start has exactly one matching closure, except a possible interrupted tail."""
     with open(path, encoding="utf8", newline="") as stream:
-        index = 0
-        while (start := _event(stream)) is not None:
-            index += 1
-            if (index > 540 or start["attempt"] != index or start.get("state") != "started"
-                    or "cost" in start or "tokens" in start):
-                raise ValueError("Unexpected attempt sequence")
-            end = _event(stream)
-            if end is None:
-                yield index, "pending", None, None
-                return
-            if end["attempt"] != index or end.get("state") not in ("ok", "failed"):
-                raise ValueError("Mismatched attempt")
-            tokens = end.get("tokens")
-            if tokens is not None and (type(tokens) is not int or not 0 <= tokens <= 10_000_000):
-                raise ValueError("Invalid token count")
-            cost = None
-            if end.get("cost") is not None:
-                cost = parse_cost(end["cost"])
-                if cost and (cost.as_tuple().exponent < -60 or cost.adjusted() > 30):
-                    raise ValueError("Cost outside supported precision")
-            yield index, end["state"], cost, tokens
-        if not index:
-            raise ValueError("Empty journal")
+        yield from parse_events(stream)
+
+
+def parse_events(stream):
+    index = 0
+    while (start := _event(stream)) is not None:
+        index += 1
+        if (index > 540 or start["attempt"] != index or start.get("state") != "started"
+                or "cost" in start or "tokens" in start):
+            raise ValueError("Unexpected attempt sequence")
+        end = _event(stream)
+        if end is None:
+            yield index, "pending", None, None
+            return
+        if end["attempt"] != index or end.get("state") not in ("ok", "failed"):
+            raise ValueError("Mismatched attempt")
+        tokens = end.get("tokens")
+        if tokens is not None and (type(tokens) is not int or not 0 <= tokens <= 10_000_000):
+            raise ValueError("Invalid token count")
+        cost = None
+        if end.get("cost") is not None:
+            cost = parse_cost(end["cost"])
+            if cost and (cost.as_tuple().exponent < -60 or cost.adjusted() > 30):
+                raise ValueError("Cost outside supported precision")
+        yield index, end["state"], cost, tokens
+    if not index:
+        raise ValueError("Empty journal")
 
 
 def usage(path):

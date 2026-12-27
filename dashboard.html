@@ -18,9 +18,9 @@ hr{border:none;border-top:1px solid #32424e;margin:20px 0}#metrics{font:13px/1.8
 input[type=text]{width:100%;padding:10px;margin:4px 0 8px;background:#0e1820;color:inherit;border:1px solid #425663;border-radius:8px}
 #saved div{overflow-wrap:anywhere;padding:8px 0}#saved button{margin-left:8px}a{color:#83e3c0}
 #links a{display:block;margin:5px 0}
-#csvFile,#routeFiles{max-width:100%;margin-bottom:10px;color:#c3d3dc}
+#csvFile,#routeFiles,#pairFiles{max-width:100%;margin-bottom:10px;color:#c3d3dc}
 #attachment{color:#83e3c0;overflow-wrap:anywhere}#budget,#reason,#routeLimit{background:#0e1820;color:#edf3ef;padding:6px;border-radius:6px}
-#report,#localStats{margin-bottom:18px}#report summary,#routes summary{font-size:17px;margin:0;color:#edf3ef}
+#report,#localStats,#routes{margin-bottom:18px}#report summary,#routes summary,#pairs summary{font-size:17px;margin:0;color:#edf3ef}
 #results{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
 th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #32424e}
 td:first-child,th:first-child{text-align:left;color:#83e3c0}
@@ -84,6 +84,12 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <button id="compareRoutes">Compare offline</button>
 <pre aria-live="polite" id="routeOutput"></pre>
 <p>Each prediction excludes that question across all models. Similar wording can inflate scores. Times reflect recorded model work only.</p>
+</details></section>
+<section id="pairs"><details><summary>05 / Same-model tool comparison</summary>
+<p>Choose both E02 files from the same run, the .json summary and the .jsonl request journal. Never select credentials. AIE checks them locally.</p>
+<input type="file" multiple id="pairFiles" accept=".json,.jsonl" aria-label="E02 manifest and journal">
+<pre id="pairStats" aria-live="polite"></pre>
+<p>Every question uses a baseline call during measurement. Tool-first calls and tokens are projections. The twelve questions target specific tools and cannot predict general quality.</p>
 </details></section>
 <small>Adaptive Intelligence Engine · Local research build</small></main>
 <script>
@@ -257,4 +263,34 @@ $("compareRoutes").onclick=async()=>{
  finally{controls.forEach(c=>c.disabled=false)}
 };
 for(const id of ["routeFiles","previewQuery","routeLimit"])$(id).oninput=()=>{$("routeOutput").textContent=""};
+$("pairFiles").onchange=async()=>{
+ const input=$("pairFiles"),out=$("pairStats"),files=Array.from(input.files);
+ out.textContent="";
+ if(!files.length)return;
+ input.disabled=true;
+ try{
+  const data=files.find(f=>f.name.endsWith(".json")),log=files.find(f=>f.name.endsWith(".jsonl"));
+  if(files.length!==2||!data||!log||data.size>200000||log.size>200000)
+   throw Error("Choose one E02 .json and one .jsonl file under 200 KB each.");
+  const manifest=JSON.parse(await data.text()),journal=await log.text();
+  if(manifest?.split!=="tools-v1"||!Array.isArray(manifest.rows)||!manifest.journal_sha256||
+     !journal.trim().split("\n").every(line=>Number.isInteger(JSON.parse(line)?.attempt)))
+   throw Error("Choose E02 files with a journal fingerprint.");
+  const res=await fetch("/tool-report",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},
+   body:JSON.stringify({manifest,journal})});
+  if(!res.ok)throw Error("Cannot verify the pair. Check the journal and the version used for this experiment.");
+  const r=await res.json(),m=r.overall;
+  out.textContent=[
+    r.mode==="synthetic"?"SIMULATION · No measured model performance":"Recorded development diagnostic",
+    r.model+" · "+r.provider,
+    "Correct · raw "+m.raw_correct+"/"+m.total+" · tool-first "+m.tool_first_correct+"/"+m.total,
+    "Wins "+m.wins.length+" · losses "+m.losses.length+" · ties "+m.ties,
+    "Local attempts "+m.local_attempts+" · local errors "+(m.local_errors.join(", ")||"none"),
+    "Recorded · "+r.actual.calls+" calls · "+r.actual.tokens+" tokens",
+    "Projected tool-first · "+m.projected_calls+" calls · "+m.projected_tokens+" tokens",
+    ...Object.entries(r.families).map(([name,s])=>name+" · "+s.raw_correct+" → "+s.tool_first_correct+" correct of "+s.total)
+  ].join("\n");
+ }catch(e){out.textContent=e instanceof SyntaxError?"Invalid experiment files.":e.message}
+ finally{input.disabled=false}
+};
 </script></html>

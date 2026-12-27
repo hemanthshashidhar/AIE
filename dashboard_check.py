@@ -1,4 +1,5 @@
 """Optional Node handler test with a simulated DOM. Uses only loopback and a fake model."""
+import json
 from pathlib import Path
 import subprocess
 import socket
@@ -7,10 +8,12 @@ from threading import Thread
 from types import SimpleNamespace
 import time
 
+import httpx
 import uvicorn
 
-
+from gateway import Session
 from start import app_for
+from tool_trial import run_trial
 
 
 class Fixture:
@@ -39,8 +42,16 @@ def main():
                     break
                 time.sleep(.05)
             assert server.started
+            def respond(request):
+                return httpx.Response(200, json=dict(model="demo/a:free", provider="fixture",
+                    usage=dict(cost=0,total_tokens=3), choices=[dict(message=dict(content="0"))]))
+
+            with httpx.Client(transport=httpx.MockTransport(respond)) as http:
+                session = Session(http, "fixture", "demo/a:free", tmp, provider="fixture", interval=0)
+                manifest = run_trial(session)
+                pair = json.dumps([manifest.read_text(), session.path.read_bytes().decode("utf8")])
             subprocess.run(["node", str(Path(__file__).with_name("dashboard_check.cjs")), origin],
-                           check=True, timeout=30)
+                           check=True, timeout=30, input=pair, text=True)
             assert "lighthouse" in fixture.prompts[1]
             assert all("appointment" not in p for p in fixture.prompts)
         finally:

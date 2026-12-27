@@ -109,3 +109,28 @@ class ToolTrial(unittest.TestCase):
             result = subprocess.run([sys.executable,"start.py","--benchmark","tools",*flags],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 2)
+
+    def test_local_report_endpoint(self):
+        import re
+        from fastapi.testclient import TestClient
+        from start import app_for
+        path = run_trial(self.s)
+        payload = dict(manifest=json.loads(path.read_text()),journal=self.s.path.read_bytes().decode())
+        with TestClient(app_for()) as client:
+            self.assertEqual(client.post("/tool-report",json=payload).status_code,403)
+            client.headers["x-aie"] = re.search('"X-AIE":"([^"]+)"',client.get("/").text)[1]
+            self.assertEqual(client.post("/tool-report",json=payload).json(), summarize_trial(path))
+            for journal in [payload["journal"]+" ",None, str(self.s.path),"A"*200001]:
+                result = client.post("/tool-report",json=dict(payload,journal=journal))
+                self.assertEqual(result.status_code,400)
+                self.assertNotIn(str(self.s.path),result.text)
+
+    def test_equal_usage_different_journal(self):
+        path = run_trial(self.s)
+        lines = self.s.path.read_text().splitlines()
+        start = json.loads(lines[0])
+        start["utc"] = "2000-01-01T00:00:00Z"
+        lines[0] = json.dumps(start)
+        self.s.path.write_text("\n".join(lines)+"\n")
+        with self.assertRaisesRegex(ValueError, "Journal does not match"):
+            summarize_trial(path)

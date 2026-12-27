@@ -17,7 +17,7 @@ async function main() {
   const window = {addEventListener: (event, fn) => {handlers[event]=fn}};
   let last, payload;
   const request = async (path, options) => {
-    assert.equal(path,"/ask");
+    assert.ok(["/ask","/tool-report"].includes(path));
     payload = JSON.parse(options.body);
     const response = await fetch(origin + path, options);
     last = await response.json();
@@ -66,6 +66,16 @@ async function main() {
   el("profile").oninput();
   await pending;
   assert.equal(el("turnList").textContent,"");
+  const [manifest, journal]=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
+  el("pairFiles").files=[{name:"a.json",size:manifest.length,text:async()=>manifest},
+                        {name:"a.jsonl",size:journal.length,text:async()=>journal}];
+  await el("pairFiles").onchange();
+  assert.match(el("pairStats").textContent,/SIMULATION/);
+  assert.match(el("pairStats").textContent,/Recorded · 12 calls · 36 tokens/);
+  assert.match(el("pairStats").textContent,/Projected tool-first · 4 calls · 12 tokens/);
+  el("pairFiles").files[1].text=async()=>journal+" ";
+  await el("pairFiles").onchange();
+  assert.match(el("pairStats").textContent,/Cannot verify/);
   handlers.pagehide();
   assert.equal(el("follow").checked,false);
   console.log("Dashboard HTTP and JavaScript checks passed");

@@ -1,6 +1,7 @@
 """E02 v1. Offline coverage by default. One raw request per pair in live runs."""
 from datetime import datetime, timezone
 import hashlib
+from io import StringIO
 import json
 from math import isfinite
 from pathlib import Path
@@ -10,7 +11,8 @@ from time import perf_counter
 from aie import grade, parse_cost
 from benchmark import save
 from engine import solve
-from reconcile import check_journal
+from ledger import parse_events
+from reconcile import match_entries
 
 DIGEST = "8fa1e7e01053b87290583457e62da4fcaf7e7374927b078ad8a202c265a9c7ff"
 ROUTES = {"Calculator", "Time interval", "List arithmetic", "Discount"}
@@ -67,6 +69,7 @@ def run_trial(session):
             model=raw.model, provider=raw.provider, calls=1, tokens=raw.tokens,
             cost=str(raw.cost), seconds=raw.seconds))
         save(path, run)
+    run["journal_sha256"] = hashlib.sha256(session.path.read_bytes()).hexdigest()
     run["halt"] = None
     summarize_trial(path, run)
     save(path, run)
@@ -93,6 +96,14 @@ def _scores(rows):
 def summarize_trial(path, run=None):
     if run is None:
         run = json.loads(path.read_text(encoding="utf8"))
+    with path.with_suffix(".jsonl").open("rb") as f:
+        journal = f.read(200001)
+    return paired_report(run, journal)
+
+
+def paired_report(run, journal):
+    if len(journal) > 200000 or not isinstance(run, dict) or run.get("journal_sha256") != hashlib.sha256(journal).hexdigest():
+        raise ValueError("Journal does not match this run")
     questions = cases()
     if (not isinstance(run, dict) or run.get("split") != "tools-v1"
             or run.get("mode") not in ("synthetic", "observed") or run["halt"] is not None
@@ -119,7 +130,8 @@ def summarize_trial(path, run=None):
         endpoints.add((row["model"], row["provider"]))
     if len(endpoints) != 1:
         raise ValueError("Route changed")
-    actual = check_journal(path, run)
+    entries = list(parse_events(StringIO(journal.decode("utf8"))))
+    actual = match_entries(run, entries)
     return dict(mode=run["mode"], model=rows[0]["model"], provider=rows[0]["provider"],
                 actual=actual, overall=_scores(rows),
                 families={f:_scores([r for r in rows if r["family"] == f])

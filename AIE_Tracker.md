@@ -79,3 +79,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Budget admission and consent. 185 offline tests passed. Shared limits now power a no-network preview and live admission checks. Ambiguous actions, abbreviated live flags, string consent flags and hidden-input fallback were tested. No credits spent. Next, test failure accounting and improve the provider-neutral interface.
 
 27 December 2026 • Failure accounting. 190 tests passed. The attempt reader now rejects duplicate fields, gaps and malformed logs. Known subtotals stay visible on failed runs and uncertain totals stay null. E01 development and E02 checks share the same reader. Missing or charged usage requires attention. Only synthetic failures exercised, no spend. Next, make the same-model comparison useful from the dashboard and verify the release.
+
+27 December 2026 • E02 dashboard. 192 offline tests and the Node handler check passed. The tool report now checks a journal fingerprint before matching individual usage. Matching totals with a changed journal were rejected. No live models or spend. Next, run clean release checks and review documentation.
