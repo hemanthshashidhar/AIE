@@ -74,6 +74,11 @@ async function main() {
   assert.equal((await ask("6 packs with 8 items each")).answer,"48");
   assert.match(el("breakdown").textContent,/s0 = n0 × n1 = 48/);
   assert.equal(el("turnList").textContent,"");
+  el("fieldsDemo").onclick();
+  const record=await ask(el("q").value);
+  assert.equal(record.fields.ticket,"007");
+  assert.equal(record.calls,0);
+  assert.match(el("breakdown").textContent,/departure · Line 4/);
   const [manifest, journal]=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
   el("pairFiles").files=[{name:"a.json",size:manifest.length,text:async()=>manifest},
                         {name:"a.jsonl",size:journal.length,text:async()=>journal}];

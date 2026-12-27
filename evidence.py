@@ -54,6 +54,15 @@ def conflict(question, notes, facts, today=None):
     direct = re.sub(r"^(?:what is|what's|who is|where is|when is|show|tell me|give me) ",
                     "", requested)
     keys = {requested, direct, re.sub(r"^(?:my|the) ", "", direct)}
+    records = field_records(keys, notes, facts, today)
+    for name, distinct in records.items():
+        if len(distinct) > 1:
+            return name, len(distinct), list(distinct.values())[:4]
+    return None
+
+
+def field_records(keys, notes, facts, today):
+    """Map each requested normalized field to distinct values and first sources."""
     records = {}
 
     def add(key, value, doc):
@@ -70,7 +79,30 @@ def conflict(question, notes, facts, today=None):
             add(field[1], field[2], dict(kind="note", label=f"Line {i}", line=i, text=line.strip()))
     for name, value in facts.items():
         add(name, value, dict(kind="memory", label=f"Memory · {name}", text=f"{name} = {value}"))
-    for name, distinct in records.items():
-        if len(distinct) > 1:
-            return name, len(distinct), list(distinct.values())[:4]
-    return None
+    return records
+
+
+def extract_fields(specification, notes, today=None):
+    """Return an all-or-nothing string record with source lines, never invented values."""
+    labels = [" ".join(item.split()) for item in specification.split(",")]
+    keys = [label.casefold() for label in labels]
+    if (not 1 <= len(labels) <= 12 or len(set(keys)) != len(keys)
+            or any(not 1 <= len(label) <= 60 or not label.isprintable() or ":" in label or "=" in label
+                   for label in labels)):
+        raise ValueError("Request 1–12 distinct field names separated by commas.")
+    records = field_records(set(keys), notes, {}, today or date.today())
+    missing = [label for label,key in zip(labels,keys) if not records.get(key)]
+    conflicts = [label for label,key in zip(labels,keys) if len(records.get(key,{})) > 1]
+    if missing or conflicts:
+        problems = []
+        if missing:
+            problems.append("Missing fields · " + ", ".join(missing))
+        if conflicts:
+            problems.append("Conflicting fields · " + ", ".join(conflicts))
+        raise ValueError("\n".join(problems))
+    values, docs = {}, []
+    for label,key in zip(labels,keys):
+        value, doc = next(iter(records[key].items()))
+        values[label] = value
+        docs.append(dict(doc, field=label))
+    return values, docs

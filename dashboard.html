@@ -29,7 +29,7 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 </style>
 <main><header><strong>AIE <small>/ Workbench</small></strong><b id="mode">SESSION_MODE</b></header>
 <h1>Test an answer.</h1><p id="intro">Try exact arithmetic, equations, memory or text search. Use the examples below to start.</p>
-<div class="row"><button id="math">Calculate a percentage</button><button id="chain">Plan a budget</button><button id="linear">Solve an equation</button><button id="doc">Find evidence in notes</button><button id="csvDemo">Compare stipends</button><button id="reset">Clear</button></div>
+<div class="row"><button id="math">Calculate a percentage</button><button id="chain">Plan a budget</button><button id="linear">Solve an equation</button><button id="doc">Find evidence in notes</button><button id="fieldsDemo">Extract fields</button><button id="csvDemo">Compare stipends</button><button id="reset">Clear</button></div>
 <div class="grid"><section><b>01 / Request</b>
 <textarea id="q" aria-label="Question" maxlength="4000">17.5% of 847293 × 36</textarea>
 <details id="csvPanel"><summary>Analyze a CSV locally</summary>
@@ -167,6 +167,11 @@ $("math").onclick=()=>{clear();$("q").value="17.5% of 847293 × 36"};
 $("chain").onclick=()=>{clear();$("q").value="calc: remaining = stipend - rent - food\nstipend = 25000\nrent = 8000\nfood = 20% of stipend"};
 $("linear").onclick=()=>{clear();$("q").value="Solve 3(x + 4) = 2x + 19"};
 $("doc").onclick=()=>{clear();$("details").open=true;$("q").value="How many tickets remain?";$("notes").value="The train departs at noon.\nOnly 7 tickets remain for Friday."};
+$("fieldsDemo").onclick=()=>{
+ clear();$("details").open=true;
+ $("q").value="fields: city, ticket, departure";
+ $("notes").value="City: Mysuru\nTicket: 007\n[archived] Departure: 07:00\nDeparture: 08:15";
+};
 $("summarizeNotes").onclick=()=>{
  if(sample!==null||$("csvFile").files?.length){$("attachment").textContent="Remove the CSV to summarize notes.";return}
  if(!$("notes").value.trim()){$("notes").focus();return}
@@ -200,6 +205,7 @@ ticket=r.ticket;$("votes").hidden=!ticket;
 $("route").textContent=r.trace.join(" → ");
 const details=[];
 if(r.tasks?.length)details.push("Checklist",...r.tasks.map(t=>"• "+t));
+if(r.fields)for(const source of r.sources)details.push(source.field+" · "+source.label);
 if(r.inputs)details.push("Inputs",r.inputs.map((v,i)=>"n"+i+" = "+v).join(" · "));
 for(const step of r.steps||[]){
  if(step.operation){

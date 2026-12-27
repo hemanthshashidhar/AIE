@@ -101,3 +101,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Structured response checks. 224 tests passed. Added explicit key exclusivity, array lengths, element types and local removal of a single verified JSON fence. Tested Kannada text, scientific notation, duplicate keys and booleans in integer arrays. Fixtures only. Next, assess deterministic improvements on a mixed regression set before claiming cost reductions.
 
 27 December 2026 • Structured output replay. 226 tests passed. Synthetic replay isolated fence removal over 600 pairs with 150 fewer simulated calls and 75 additional exact strings. All 75 deliberately false values remained structurally valid. No model calls or spend. Next, support explicitly grounded field extraction where source values can be checked independently.
+
+27 December 2026 • Source-linked field extraction. 231 tests and the dashboard simulation passed. One hundred shuffled six-field examples preserved exact values and source labels. Missing and conflicting values blocked partial output. No network or spending. Next, strengthen release checks for untrusted inputs and route accounting.

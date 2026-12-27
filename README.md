@@ -276,3 +276,7 @@ When local notes contain different values for a named field, ask directly, such 
 ### Structured JSON responses
 
 Try “Return JSON with exactly these keys: city and country.” or “Return a JSON array of exactly 3 integers.” The array checker supports strings, numbers, integers, booleans, objects and arrays. The full array length and outer element types are checked. Inner object fields are outside this check. Plain required keys allow extras unless the request says only or exactly. A single enclosing Markdown fence is removed locally only when its entire contents pass the detected checks. Surrounding prose, duplicate fields and wrong types still fail. Inspect the response's format_valid flag before parsing. A passing check verifies structure only.
+
+## Extract a JSON record from notes
+
+Select **Extract fields** in the dashboard or ask `fields: city, ticket, departure` with one field per note line, such as `City: Mysuru`, `Ticket: 007` and `Departure: 08:15`. Each value is copied as a string, preserving leading zeros. AIE returns a JSON answer, a fields object and the corresponding source line numbers. Keys match case-insensitively. Request 1–12 distinct keys. Missing or conflicting values block the entire record. Only eligible lines of 700 characters or fewer are considered. This mode ignores saved memory, previous exchanges and external services. It checks correspondence with the notes, not truth.

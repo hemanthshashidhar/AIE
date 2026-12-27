@@ -1,7 +1,8 @@
 """Local AIE engine. No calls until a live session is explicitly configured."""
 import ast
+import json
 from collections import Counter
-from evidence import conflict, directive
+from evidence import conflict, directive, extract_fields
 from intent import missing_input, summary_requested
 from excerpts import highlights
 from conversation import select_context
@@ -79,6 +80,14 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         except ValueError as exc:
             answer, detail, route = str(exc), "No result computed", "Check CSV query"
         return local_result(route, answer, detail, trace=["Local CSV", route])
+    if question.strip().casefold().startswith("fields:"):
+        try:
+            values, docs = extract_fields(question.strip()[7:], notes)
+        except ValueError as exc:
+            return local_result("Clarify", str(exc), "No partial record returned. Use key: value lines in notes.")
+        return local_result("Field extraction", json.dumps(values, ensure_ascii=False),
+                            "Literal values copied from notes. Source accuracy unverified.",
+                            sources=docs, fields=values, format_valid=True)
     if question.strip().casefold().startswith("calc:"):
         try:
             steps = calculate_plan(question.strip()[5:])
