@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**25 December 2026 · Checkpoint 13 · Workbench 0.6**
+**27 December 2026 · Checkpoint 14 · Workbench 0.7**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -65,3 +65,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Routing transfer check. All 144 offline tests passed. Zero of 30 rewrites qualified for local selection against original prompts. Retain global fallback. Next, evaluate local evidence against missing, stale and instruction-like passages. No inference or spending.
 
 27 December 2026 • Evidence filters. 152 offline tests passed, including 20 source-set checks from 0d1e1fd. The previous retriever missed 14 exact line sets. Explicit expiry, instruction screening and identifier matching fixed those fixtures. No calls or credits consumed. Next, add short-lived opt-in conversation context with isolation and clearing tests.
+
+27 December 2026 • Checkpoint 14. 158 offline tests passed. Opt-in context keeps the latest eight eligible exchanges in tab memory. The server selects up to four exchanges within a character budget. Node exercised real dashboard handlers over local HTTP with simulated controls, including a profile change during an outstanding request. Chromium launcher was present but the binary was missing, so layout was not tested. No paid or live inference. Next, expand exact local tools with independent numeric checks. The same-model pilot remains the priority when available.

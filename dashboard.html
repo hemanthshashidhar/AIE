@@ -48,6 +48,10 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <label><input id="recall" type="checkbox"> Search this profile locally</label><br>
 <label><input id="wiki" type="checkbox"> Send question to English Wikipedia</label><br><br>
 <div id="remote" hidden>
+<label><input type="checkbox" autocomplete="off" id="follow"> Remember general model exchanges in this tab</label>
+<p>Up to 4 earlier exchanges may go to the model and optional reviewer on each follow-up. Local results, notes, profile searches and Wikipedia queries are excluded. Switch off to forget.</p>
+<details><summary id="turnCount">0 exchanges in this tab</summary>
+<pre id="turnList"></pre><button id="forgetTurns">Forget conversation</button></details>
 <label>General questions
 <select id="reason"><option value="adaptive">Adaptive</option><option value="direct">Skip planning</option><option value="plan">Plan first</option></select></label>
 <p>Planning uses 2 calls. With 4 available, a critic can request one revision. A configured reviewer may receive your question and draft.</p>
@@ -104,7 +108,23 @@ async function memory(name="",value=null){
 }
 $("save").onclick=()=>memory($("key").value,$("value").value);
 $("list").onclick=()=>memory();
-$("profile").oninput=()=>{$("saved").textContent="";$("recall").checked=false};
+let turns=[],contextVersion=0;
+function showTurns(){
+ $("turnCount").textContent=turns.length+" of 8 exchanges in this tab";
+ $("turnList").textContent=turns.map((t,i)=>(i+1)+". "+t.question+"\n"+t.answer).join("\n\n");
+}
+function forgetTurns(){
+ contextVersion++;turns=[];$("follow").checked=false;showTurns();
+}
+$("forgetTurns").onclick=forgetTurns;
+$("follow").onchange=()=>{if(!$("follow").checked)forgetTurns()};
+window.addEventListener("pagehide",forgetTurns);
+$("profile").oninput=()=>{
+ forgetTurns();resetVote();
+ for(const id of ["saved","answer","raw","links","breakdown","metrics","check"])$(id).textContent="";
+ $("baseline").hidden=true;$("recall").checked=false;
+ $("route").textContent="02 / Result";
+};
 let sample=null;
 function detach(){$("csvFile").value="";sample=null;$("attachment").textContent=""}
 $("csvFile").onchange=()=>{sample=null;$("attachment").textContent=$("csvFile").files[0]?.name||""};
@@ -132,7 +152,7 @@ $("yesVote").onclick=()=>feedback("helpful");
 $("noVote").onclick=()=>feedback("unhelpful");
 $("showVotes").onclick=()=>feedback("stats");
 $("eraseVotes").onclick=()=>{if(confirm("Delete all ratings for this installation?"))return feedback("clear")};
-function clear(){resetVote();detach();$("breakdown").textContent="";$("csvPanel").open=false;$("saved").textContent="";$("links").textContent="";$("mem").open=false;$("key").value="";$("value").value="";$("wiki").checked=false;$("recall").checked=false;for(const id of ["notes","q","answer","check","raw","metrics"])$(id).value!==undefined?$(id).value="":$(id).textContent="";$("route").textContent="02 / Result";$("baseline").hidden=true;$("details").open=false;$("share").checked=false;$("review").checked=false;$("compare").checked=false}
+function clear(){forgetTurns();resetVote();detach();$("breakdown").textContent="";$("csvPanel").open=false;$("saved").textContent="";$("links").textContent="";$("mem").open=false;$("key").value="";$("value").value="";$("wiki").checked=false;$("recall").checked=false;for(const id of ["notes","q","answer","check","raw","metrics"])$(id).value!==undefined?$(id).value="":$(id).textContent="";$("route").textContent="02 / Result";$("baseline").hidden=true;$("details").open=false;$("share").checked=false;$("review").checked=false;$("compare").checked=false}
 $("reset").onclick=clear;
 $("math").onclick=()=>{clear();$("q").value="17.5% of 847293 × 36"};
 $("chain").onclick=()=>{clear();$("q").value="calc: remaining = stipend - rent - food\nstipend = 25000\nrent = 8000\nfood = 20% of stipend"};
@@ -149,8 +169,16 @@ if(file){
  if(file.size>400000)throw Error("Choose a CSV under 400 KB.");
  table=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
 }
-const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({table,mode:$("reason").value||"adaptive",question:$("q").value,notes:$("notes").value,compare:$("compare").checked,max_calls:Number($("budget").value),share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
+const question=$("q").value,version=contextVersion,profile=$("profile").value;
+const follow=live&&$("follow").checked&&table===null&&!$("recall").checked&&!$("wiki").checked&&!$("notes").value.trim();
+const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify({table,mode:$("reason").value||"adaptive",question,turns:follow?turns:[],notes:$("notes").value,compare:$("compare").checked,max_calls:Number($("budget").value),share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
 const r=await res.json();if(!res.ok)throw Error(typeof r.detail==="string"?r.detail:"Check your question.");
+if(profile!==$("profile").value||version!==contextVersion){
+ $("answer").textContent="Context changed. Previous result discarded.";return;
+}
+if(follow&&$("follow").checked&&r.context_eligible&&r.calls>0){
+ turns.push({question,answer:r.answer});turns=turns.slice(-8);showTurns();
+}
 for(const id of ["answer","route","check","raw"])$(id).textContent=r[id]||"";
 $("baseline").hidden=r.raw===null;
 ticket=r.ticket;$("votes").hidden=!ticket;

@@ -2,6 +2,7 @@
 import ast
 from collections import Counter
 from evidence import directive
+from conversation import select_context
 from algebra import equation
 from calculations import calculate_plan
 from review import deliberate
@@ -52,7 +53,7 @@ def calculate(text):
         return None
 
 
-def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False, max_calls=4, table=None, mode="adaptive"):
+def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False, max_calls=4, table=None, mode="adaptive", turns=()):
     start = perf_counter()
     if mode not in ("adaptive", "direct", "plan"):
         raise ValueError("Unknown planning mode")
@@ -114,7 +115,22 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     def remaining():
         return available - result["calls"]
 
+    needs_model = exact is None and linear is None and not evidence and not web and not notes.strip()
+    eligible = needs_model and facts is None and available > 0
+    context, positions = select_context(question, turns) if eligible and turns else ("", [])
+    result.update(context_eligible=eligible, context_positions=positions)
+    if positions:
+        trace.append(f"Using {len(positions)} earlier exchanges")
+    elif eligible and turns:
+        # Do not spend a call if the latest turn could not be included.
+        result.update(answer="The last exchange is too long. Clear context and restate the relevant details.",
+                      check="No model call made", route="Clarify", context_eligible=False,
+                      seconds=round(perf_counter()-start, 4))
+        trace.append(result["route"])
+        return result
+
     def generate(prompt, role="writer"):
+        prompt = context + prompt
         if remaining() <= 0:
             raise RuntimeError("Policy exceeded request budget")
         if callable(getattr(type(session), "ask_role", None)):
@@ -129,7 +145,6 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
             result.update(model=reply.model, provider=reply.provider)
         return reply.answer
 
-    needs_model = exact is None and linear is None and not evidence and not web and not notes.strip()
     contract = infer(question) if needs_model else None
     function = detect(question) if needs_model and not contract else None
     if compare and session is not None:

@@ -25,7 +25,13 @@ from router import compare as compare_routes
 from gateway import Session, Halt, audit, discover
 
 
+class Turn(BaseModel):
+    question: str = Field(min_length=1, max_length=4000)
+    answer: str = Field(min_length=1, max_length=4000)
+
+
 class Question(BaseModel):
+    turns: list[Turn] = Field(default_factory=list, max_length=8)
     question: str = Field(min_length=1, max_length=4000)
     table: str | None = Field(default=None, max_length=400000)
     notes: str = Field(default="", max_length=40000)
@@ -80,7 +86,9 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
             raise HTTPException(403, "Open the local AIE dashboard.")
         try:
             result = solve(q.question, q.notes, session, q.compare, q.share,
-                         table=q.table, facts=memory.edit(q.profile) if q.recall and q.table is None else {}, web=q.web, review=q.review, mode=q.mode, max_calls=q.max_calls)
+                         table=q.table, facts=memory.edit(q.profile) if q.recall and q.table is None else None,
+                         web=q.web, review=q.review, mode=q.mode, max_calls=q.max_calls,
+                         turns=[{"question":t.question, "answer":t.answer} for t in q.turns])
             result["ticket"] = ratings.offer(result)
             return result
         except Halt as e:
