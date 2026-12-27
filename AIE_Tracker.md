@@ -95,3 +95,5 @@ The project owner controls product decisions and spending. Codex maintains the i
 After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Maintain this tracker in the repository. GitHub main is the canonical release history.
 
 27 December 2026 • Missing-source and local summary checks. 213 tests plus dashboard handlers passed. Tested self-contained commands, prior context, missing source, and local verbatim highlights without remote calls. Corrected a test whose CSV contained escaped newline text. No spending. Next, review ambiguous and contradictory notes before choosing one answer.
+
+27 December 2026 • Explicit field conflicts. All 219 tests and the dashboard simulation passed. The engine now checks exact field conflicts before top-three ranking and suppresses remote lookup, raw comparison and model quotation on conflict. This covers structured local fields only. No external inference. Next, test release integration and improve deterministic validation of structured responses.

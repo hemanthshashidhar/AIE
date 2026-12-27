@@ -1,7 +1,7 @@
 """Local AIE engine. No calls until a live session is explicitly configured."""
 import ast
 from collections import Counter
-from evidence import directive
+from evidence import conflict, directive
 from intent import missing_input, summary_requested
 from excerpts import highlights
 from conversation import select_context
@@ -65,6 +65,12 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         raise ValueError("Check input size")
     if type(max_calls) is not int or not 0 <= max_calls <= 4:
         raise ValueError("Request budget must be 0 to 4")
+    def local_result(route, answer, check, *, trace=None, sources=None, **extra):
+        return dict(answer=answer, check=check, route=route, trace=trace or [route],
+                    sources=sources or [], calls=0, call_limit=0, tokens=0, raw=None, cost_usd="0",
+                    model=None, provider=None, usage=[], context_eligible=False, context_positions=[],
+                    seconds=round(perf_counter()-start,4), **extra)
+
     if table is not None:
         from tables import query
         try:
@@ -72,9 +78,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
             route = "CSV analysis"
         except ValueError as exc:
             answer, detail, route = str(exc), "No result computed", "Check CSV query"
-        return dict(answer=answer, check=detail, route=route, trace=["Local CSV", route],
-                    sources=[], calls=0, call_limit=0, tokens=0, raw=None, cost_usd="0",
-                    model=None, provider=None, seconds=round(perf_counter()-start,4))
+        return local_result(route, answer, detail, trace=["Local CSV", route])
     if question.strip().casefold().startswith("calc:"):
         try:
             steps = calculate_plan(question.strip()[5:])
@@ -83,9 +87,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
             detail = "Exact rational arithmetic. Check that the equations describe your task."
         except ValueError as exc:
             steps, answer, route, detail = [], str(exc), "Check plan", "No partial result returned."
-        return dict(answer=answer, check=detail, route=route, steps=steps, trace=[route],
-                    sources=[], calls=0, call_limit=0, tokens=0, raw=None, cost_usd="0",
-                    model=None, provider=None, seconds=round(perf_counter()-start,4))
+        return local_result(route, answer, detail, steps=steps)
     available = max_calls if session is not None else 0
     if session is not None and isinstance(getattr(session, "remaining", None), int):
         available = min(available, session.remaining)
@@ -96,18 +98,14 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         if omitted:
             detail += " Skipped " + ", ".join(f"{n} {k}" for k,n in sorted(omitted.items())) + "."
         route = "Note highlights" if docs else "Clarify"
-        return dict(answer=answer or "No usable excerpts. Check dates or split long passages.",
-                    route=route, trace=["Local notes",route], check=detail, sources=docs,
-                    calls=0, call_limit=0, cost_usd="0", model=None, provider=None, usage=[],
-                    raw=None, tokens=0, seconds=round(perf_counter()-start,4))
+        return local_result(route, answer or "No usable excerpts. Check dates or split long passages.",
+                            detail, trace=["Local notes",route], sources=docs)
     can_use_history = turns and available and facts is None and not web and mode != "math"
     if not notes.strip() and not can_use_history:
         clarification = missing_input(question)
         if clarification:
-            return dict(answer=clarification, route="Clarify", check="Missing source or comparison items",
-                        trace=["Missing input", "Clarify"], sources=[], calls=0, call_limit=available,
-                        tokens=0, raw=None, cost_usd="0", model=None, provider=None, usage=[],
-                        seconds=round(perf_counter()-start,4))
+            return local_result("Clarify", clarification, "Missing source or comparison items",
+                                trace=["Missing input", "Clarify"])
     exact = calculate(question)
     linear = equation(question) if exact is None else None
     measured = quantity(question) if exact is None and linear is None else None
@@ -115,6 +113,13 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
     evidence = []
     warning = ""
     if not computed:
+        disagreement = conflict(question, notes, facts or {}) if notes or facts else None
+        if disagreement:
+            name, count, docs = disagreement
+            text = "\n".join(d["label"]+" · "+d["text"] for d in docs)
+            return local_result("Conflicting sources", text + "\nWhich value is current?",
+                                f"{count} distinct values for {name}. Showing {len(docs)}. No value selected.",
+                                sources=docs)
         skipped = Counter()
         evidence = local(question, notes, facts or {}, skipped=skipped)
         if web:

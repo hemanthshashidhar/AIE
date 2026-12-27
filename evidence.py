@@ -45,3 +45,32 @@ def excluded(line, today):
 def identifiers(text):
     text = text.casefold()
     return set(_CODE.findall(text)) | set(_ENTITY.findall(text))
+
+
+def conflict(question, notes, facts, today=None):
+    """Find distinct current values for a directly requested field, before ranking."""
+    today = today or date.today()
+    requested = " ".join(question.casefold().split()).rstrip("?.!")
+    direct = re.sub(r"^(?:what is|what's|who is|where is|when is|show|tell me|give me) ",
+                    "", requested)
+    keys = {requested, direct, re.sub(r"^(?:my|the) ", "", direct)}
+    records = {}
+
+    def add(key, value, doc):
+        name = " ".join(key.casefold().split())
+        if name and name in keys and value.strip():
+            records.setdefault(name, {}).setdefault(value.strip(), doc)
+
+    for i, line in enumerate(notes.splitlines(), 1):
+        if len(line)>700 or excluded(line, today):
+            continue
+        content = _TAG.sub("", line, count=1).strip()
+        field = re.fullmatch(r"([^:=]{1,60}?)\s*[:=]\s*(.+)", content)
+        if field:
+            add(field[1], field[2], dict(kind="note", label=f"Line {i}", line=i, text=line.strip()))
+    for name, value in facts.items():
+        add(name, value, dict(kind="memory", label=f"Memory · {name}", text=f"{name} = {value}"))
+    for name, distinct in records.items():
+        if len(distinct) > 1:
+            return name, len(distinct), list(distinct.values())[:4]
+    return None
