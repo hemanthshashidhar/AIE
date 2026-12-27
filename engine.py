@@ -2,6 +2,7 @@
 import ast
 import json
 from collections import Counter
+from contextlib import nullcontext
 from evidence import conflict, directive, extract_fields
 from intent import missing_input, summary_requested
 from excerpts import highlights
@@ -58,7 +59,18 @@ def calculate(text):
         return None
 
 
-def solve(question, notes="", session=None, compare=False, share=False, *, facts=None, web=False, review=False, max_calls=4, table=None, mode="adaptive", turns=()):
+def solve(question, notes="", session=None, compare=False, share=False, *, facts=None,
+          web=False, review=False, max_calls=4, table=None, mode="adaptive", turns=()):
+    # Shared live sessions serialize whole answers so the budget cannot be
+    # consumed between a planner call and the final response.
+    scope = getattr(type(session), "request_scope", None)
+    with scope(session) if max_calls and callable(scope) else nullcontext():
+        return _solve(question, notes, session, compare, share, facts, web, review,
+                      max_calls, table, mode, turns)
+
+
+def _solve(question, notes, session, compare, share, facts, web, review,
+           max_calls, table, mode, turns):
     start = perf_counter()
     if mode not in ("adaptive", "direct", "plan", "math"):
         raise ValueError("Unknown planning mode")
@@ -98,8 +110,10 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
             steps, answer, route, detail = [], str(exc), "Check plan", "No partial result returned."
         return local_result(route, answer, detail, steps=steps)
     available = max_calls if session is not None else 0
-    if session is not None and isinstance(getattr(session, "remaining", None), int):
-        available = min(available, session.remaining)
+    if available:
+        remaining_calls = getattr(session, "remaining", None)
+        if type(remaining_calls) is int:
+            available = max(0, min(available, remaining_calls))
     if notes.strip() and summary_requested(question):
         docs, total, omitted = highlights(notes)
         answer = "\n".join(d["label"]+" · "+d["text"] for d in docs)

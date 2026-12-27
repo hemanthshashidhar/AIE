@@ -67,7 +67,11 @@ class Session:
         directory = Path(directory)
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.path = directory / (uuid4().hex + ".jsonl")
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
+
+    def request_scope(self):
+        """Keep all model calls for one interactive answer together."""
+        return self.lock
 
     @property
     def remaining(self):
