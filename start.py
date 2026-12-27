@@ -1,5 +1,6 @@
 """Start AIE locally. No API use without --live."""
 import argparse
+from contextlib import ExitStack
 from getpass import getpass, GetPassWarning
 import warnings
 import json
@@ -157,6 +158,23 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
     return app
 
 
+class OneShot:
+    """Defer credentials and transport until a single CLI question needs a model."""
+
+    def __init__(self, connect):
+        self.connect = connect
+        self.session = None
+
+    @property
+    def remaining(self):
+        return self.session.remaining if self.session is not None else 12
+
+    def ask_role(self, prompt, role):
+        if self.session is None:
+            self.session = self.connect()
+        return self.session.ask_role(prompt, role)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     action = parser.add_mutually_exclusive_group()
@@ -218,13 +236,13 @@ def main():
         raise SystemExit(int(report["needs_attention"]))
     if args.benchmark and not args.live:
         parser.error("Benchmark requires explicit --live")
-    with httpx.Client(trust_env=False) as client:
-        session = None
-        if args.live and args.max_calls != 0:
+    with ExitStack() as stack:
+        def connect():
             if args.benchmark and plan["pinned_route_required"] and not (args.model and args.provider):
                 parser.error("Specify both --model and --provider for a pinned benchmark.")
+            client = stack.enter_context(httpx.Client(trust_env=False))
             model = args.model or discover(client)[0]
-            print("Remote model:", model, "| Free variants only. No automatic retries.")
+            print("Remote model:", model, "| Free variants only. No automatic retries.", file=sys.stderr)
             key = os.getenv("OPENROUTER_API_KEY")
             if not key:
                 with warnings.catch_warnings():
@@ -236,7 +254,12 @@ def main():
             limit = plan["maximum_attempts"] if args.benchmark else 12
             session = Session(client, key, model, "runs", limit, args.provider, reviewer=args.reviewer,
                               output_tokens=args.output_tokens or 128)
-            print("Attempt log:", session.path)
+            print("Attempt log:", session.path, file=sys.stderr)
+            return session
+
+        session = None
+        if args.live and args.max_calls != 0:
+            session = OneShot(connect) if args.ask else connect()
         if args.benchmark == "tools":
             from tool_trial import run_trial, summarize_trial
             path = run_trial(session)
