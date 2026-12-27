@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ "${1:-}" == "--check" ]]; then
+    shift
+    exec python3 -S doctor.py "$@"
+fi
 if [[ "${1:-}" == "--offline" ]]; then
     shift
     exec python3 -S offline.py "$@"

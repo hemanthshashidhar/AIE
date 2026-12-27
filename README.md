@@ -11,6 +11,10 @@ Clone once with Git, then open the repository.
 
 For subsequent releases, run `git pull --ff-only` from the checkout on main. Stop any old dashboard process and restart it after updating. Local memory and run logs are ignored by Git.
 
+## Quick offline check
+
+Run `bash run.sh --check` or `python -S doctor.py` from this directory. This path skips installation, model discovery, requests and credentials. Add `--json` for automation. It checks five local tasks, frozen source selection and E02 decisions. Low routing coverage is displayed separately because it is an experimental finding. To run the full test suite with dependencies installed, use `python -m unittest -v`. The optional Node handler test is `python dashboard_check.py`.
+
 ## Workbench 0.8 • Python client
 
 From a source checkout on Python 3.10+, use the built-in tools without a server, model or third-party packages.

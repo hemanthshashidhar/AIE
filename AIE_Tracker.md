@@ -73,3 +73,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • E02. The paired tools runner and reconciled report passed offline tests. 170 total tests. Protocol f2c5bb8. Local coverage 8/12 with eight matching keys. No live baseline, quality improvement claim or credits spent. Next, add a small Python interface for embedding the engine with no model dependency by default.
 
 27 December 2026 • Source-checkout Python SDK. The standard-library client, mock pinned free route, context cleanup, request limits, isolation and concurrent callers passed. 177 offline tests and the simulated dashboard passed. No model service or spending. Next, verify release behavior from a clean archive and make the local checks reproducible.
+
+27 December 2026 • Offline quick check. 181 offline tests passed. `bash run.sh --check` requires no installed packages, accepts no live option and prints the weak router coverage alongside local results. Added LF rules for byte-stable benchmark fixtures. No provider usage. Next, review input and budget safeguards across public interfaces.

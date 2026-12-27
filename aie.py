@@ -8,7 +8,10 @@ from decimal import Decimal
 from pathlib import Path
 from time import perf_counter
 
-import httpx
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import httpx
 
 
 @dataclass(frozen=True)
@@ -85,7 +88,7 @@ def decode_reply(data, elapsed):
     return Reply(answer, model, provider, count, cost, elapsed)
 
 
-def completion(client: httpx.Client, key: str, model: str, prompt: str,
+def completion(client: "httpx.Client", key: str, model: str, prompt: str,
                *, provider: str, budget: CallLimit) -> Reply:
     """Single call adapter. The caller is responsible for budget authorization."""
     if not all(x.strip() for x in (key, model, prompt, provider)):
