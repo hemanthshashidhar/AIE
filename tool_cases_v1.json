@@ -1,0 +1,14 @@
+[
+  ["T01", "arithmetic", "(82.75 + 18.25) * 9 - 13", "896"],
+  ["T02", "statistics", "Median of 13, 11, 19, 4, 15, 8", "12"],
+  ["T03", "time", "Minutes between 22:37 and 01:04 the next day", "147"],
+  ["T04", "percentage", "12.5% off 1968", "1722"],
+  ["T05", "arithmetic", "Calculate 0.7 * 0.3 + 0.086", "0.296"],
+  ["T06", "statistics", "What is the average of -9, 6, 17 and 8?", "5.5"],
+  ["T07", "time", "How many minutes from 06:54 to 11:18?", "264"],
+  ["T08", "percentage", "6.25% of 1840", "115"],
+  ["T09", "arithmetic", "How many complete teams of 6 can be formed from 41 players?", "6"],
+  ["T10", "statistics", "Find the range of 17, -8, 29, 2 and 9.", "37"],
+  ["T11", "time", "A 95-minute session ends at 12:10. How many minutes before noon did it start?", "85"],
+  ["T12", "percentage", "A price goes from 240 to 276. What percentage increase is that?", "15"]
+]
