@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**27 December 2026 · Checkpoint 15 · Workbench 0.8**
+**27 December 2026 · Checkpoint 16 · Workbench 0.9**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -46,11 +46,17 @@ The project owner controls product decisions and spending. Codex maintains the i
 | 12 | Source SDK | Passed offline | Local-only and capped mock provider paths |
 | 13 | Admission and recovery | Passed offline | Offline preview, hard ceilings, journal inspection and paired validation |
 | 14 | Model-selected arithmetic | Passed with mocks | Limited operations and numeric references. Intent interpretation unverified |
+| 15 | Missing input and contradictory facts | Passed offline | Clarifications and conflicts before remote calls |
+| 16 | Local document tools | Passed offline | Private text and Markdown, excerpts, JSON fields and source context |
+| 17 | Structured replies | Passed with mocks | Array and key checks, safe fence removal, static function signatures |
+| 18 | Shared request budget | Passed with mocks | Threaded tests and deferred CLI credentials |
+| 19 | Second category classifier | Negative result | 4/30 correct, 1 incorrect, 25 abstentions. No promotion |
+| 20 | Release verification | Passed offline | Source export, full suite, JavaScript handlers, SDK and fixture replays |
 | 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
 | 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
 | 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
 
-**Next session** — Read AGENTS.md and compare the checkout with GitHub main. With authorized access, prioritize the pinned free smoke check, verify the journal and confirm remaining quota before the E02 diagnostic. Otherwise expand offline ambiguity and refusal checks. Keep the held-out split untouched. Do not spend credits or save private content in fixtures.
+**Next session** — Read AGENTS.md and compare the checkout with GitHub main. With authorized access, prioritize the pinned free smoke check, verify the journal and confirm remaining quota before the E02 diagnostic. Otherwise prioritize measuring multi-turn context selection and isolating effects of individual checks. Keep the held-out split untouched. Do not spend credits or save private content in fixtures.
 
 ## Results
 
@@ -90,10 +96,6 @@ The project owner controls product decisions and spending. Codex maintains the i
 
 27 December 2026 • Checkpoint 15. 203 tests on Python 3.12 and the dashboard handler test passed from a clean export. Quick diagnostics and offline SDK used standard Python only. No live inference, published user data or credits. Browser layout unverified. Live quality, provider latency and comparative savings remain unknown.
 
-## Update rule
-
-After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Maintain this tracker in the repository. GitHub main is the canonical release history.
-
 27 December 2026 • Missing-source and local summary checks. 213 tests plus dashboard handlers passed. Tested self-contained commands, prior context, missing source, and local verbatim highlights without remote calls. Corrected a test whose CSV contained escaped newline text. No spending. Next, review ambiguous and contradictory notes before choosing one answer.
 
 27 December 2026 • Explicit field conflicts. All 219 tests and the dashboard simulation passed. The engine now checks exact field conflicts before top-three ranking and suppresses remote lookup, raw comparison and model quotation on conflict. This covers structured local fields only. No external inference. Next, test release integration and improve deterministic validation of structured responses.
@@ -119,3 +121,9 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Deferred connection. 260 offline tests passed. Local CLI tasks avoided model discovery, HTTP client creation and key access. The mock remote session was reused for revision and closed after one question. Remote notices use standard error for parseable JSON. No external inference or credits. Next, validate release and benchmark boundaries.
 
 27 December 2026 • Manifest validation. 261 tests passed. Reject incomplete status, wrong decoding settings, malformed usage and inconsistent stored totals. E01 held-out report validation used placeholder families only and now includes per-arm usage. Questions, thresholds and grading policies were unchanged. No model access. Next, record a clean release checkpoint.
+
+27 December 2026 • Checkpoint 16. Workbench 0.9 exported from a clean Git tree. All 261 tests passed, followed by offline checks, 600 structured response replays, category transfer, dashboard handlers and CLI examples. Starlette warned about the HTTPX test client. Full browser layout and live OpenRouter performance remain unverified. No public reports containing user data. No model usage, billing or spending. The routing diagnostics remain advisory.
+
+## Update rule
+
+After each work session, record the date, changed IDs, tests, spend, unresolved blockers and one next action. Attach measured results to EXPERIMENTS.md with the relevant Git revision. Only mark work done when its completion test passes. Maintain this tracker in the repository. GitHub main is the canonical release history.

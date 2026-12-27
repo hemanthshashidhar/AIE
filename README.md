@@ -1,6 +1,6 @@
 # AIE • Adaptive Intelligence Engine
 
-AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.8 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
+AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.9 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
 
 [Tracker](AIE_Tracker.md) · [Roadmap](ROADMAP.md) · [Experiment register](EXPERIMENTS.md)
 
@@ -26,7 +26,7 @@ For subsequent releases, run `git pull --ff-only` from the checkout on main. Sto
 
 ## Quick offline check
 
-Run `bash run.sh --check` or `python -S doctor.py` from this directory. This path skips installation, model discovery, requests and credentials. Add `--json` for automation. It checks five local tasks, frozen source selection and E02 decisions. Low routing coverage is displayed separately because it is an experimental finding. To run the full test suite with dependencies installed, use `python -m unittest -v`. The optional Node handler test is `python dashboard_check.py`.
+Run `bash run.sh --check` or `python -S doctor.py` from this directory. This path skips installation, model discovery, requests and credentials. Add `--json` for automation. It checks five local tasks, frozen source selection and E02 decisions. Low routing coverage is displayed separately because it is an experimental finding. To run the full test suite with dependencies installed, use `python -m unittest -v`. The optional Node handler test is `python dashboard_check.py`. For a complete release check in a trusted checkout with the Python dependencies and Node 18+ already installed, use `bash verify.sh`. It unsets the provider key before testing and uses only fixture responses and local HTTP.
 
 ## Python client
 
@@ -273,7 +273,7 @@ With Reference notes present, select **Select local highlights** or use `bash ru
 
 When local notes contain different values for a named field, ask directly, such as “What is the venue?” with lines `venue: Hall` and `venue = Library`. AIE checks matching fields across current note lines up to 700 characters and recalled profile entries before taking the top three passages. It shows up to four conflicting values with sources, asks which is current and skips provider calls. Values are compared as literal text. This narrow check cannot detect contradictions in arbitrary prose.
 
-### Structured JSON responses
+## Structured JSON responses
 
 Try “Return JSON with exactly these keys: city and country.” or “Return a JSON array of exactly 3 integers.” The array checker supports strings, numbers, integers, booleans, objects and arrays. The full array length and outer element types are checked. Inner object fields are outside this check. Plain required keys allow extras unless the request says only or exactly. A single enclosing Markdown fence is removed locally only when its entire contents pass the detected checks. Surrounding prose, duplicate fields and wrong types still fail. Inspect the response's format_valid flag before parsing. A passing check verifies structure only.
 
