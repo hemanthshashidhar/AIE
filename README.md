@@ -11,7 +11,24 @@ Clone once with Git, then open the repository.
 
 For subsequent releases, run `git pull --ff-only` from the checkout on main. Stop any old dashboard process and restart it after updating. Local memory and run logs are ignored by Git.
 
-## Workbench 0.6 • Offline model comparison
+## Workbench 0.8 • Python client
+
+From a source checkout on Python 3.10+, use the built-in tools without a server, model or third-party packages.
+
+```python
+from aie_sdk import Client
+
+client = Client()
+print(client.ask("convert 5 miles to km")["answer"])  # 8.04672 km
+print(client.ask("median of 3, 11, 8")["answer"])     # 8
+client.close()
+```
+
+For a remote application, `aie_sdk.openrouter` is a context manager with required keyword arguments `api_key`, `model`, `provider` and `max_requests`. Supply credentials from a private local secret source. Only explicit free routes are supported. The session limit is 1–12 requests. Use `max_calls=0` on a question to disable inference. The factory closes its HTTP client on exit. It writes usage records under runs/ and never saves chat history to disk. Remote use consumes provider quota.
+
+Each client is independent and serializes its own requests. Optional `remember=True` enables in-memory follow-ups. Use one client per conversation and call `clear()` to drop context. Notes require explicit `share=True` for model quotation. A caller can inject a trusted adapter implementing `FreeSession`. The caller owns that adapter, including enforcement of billing limits and privacy. Keep the source checkout on the Python import path. No package has been published.
+
+## Offline model comparison
 
 With the project's dependencies installed, check each completed smoke, pilot or development run against its sibling .jsonl journal before interpreting it.
 

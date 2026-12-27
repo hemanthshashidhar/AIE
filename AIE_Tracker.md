@@ -71,3 +71,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Exact quantities. 164 offline tests passed including 500 seeded temperature and length checks. An ambiguous thousands separator was initially read as two entries. List arithmetic now abstains on that form. No model calls. Next, isolate tool effects in a separate paired diagnostic without changing E01.
 
 27 December 2026 • E02. The paired tools runner and reconciled report passed offline tests. 170 total tests. Protocol f2c5bb8. Local coverage 8/12 with eight matching keys. No live baseline, quality improvement claim or credits spent. Next, add a small Python interface for embedding the engine with no model dependency by default.
+
+27 December 2026 • Source-checkout Python SDK. The standard-library client, mock pinned free route, context cleanup, request limits, isolation and concurrent callers passed. 177 offline tests and the simulated dashboard passed. No model service or spending. Next, verify release behavior from a clean archive and make the local checks reproducible.
