@@ -231,7 +231,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         def formatted(prompt):
             return generate(prompt, "writer" if result["calls"] == before else "revision")
         request = question + "\nReturn only complete Python source." if function else question
-        answer, issues = constrained(request, contract or function, formatted, remaining())
+        answer, issues = constrained(request, contract or function, formatted, remaining(), trace)
         repaired = result["calls"] - before == 2
         label = "Python" if function else "Format"
         status = ("Python syntax and function structure passed. Code was not run."
