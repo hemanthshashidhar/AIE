@@ -213,7 +213,7 @@ for(const step of r.steps||[]){
   details.push(step.name+" = "+step.depends_on.join(" "+op+" ")+" = "+step.value);
  }else if(step.depends_on.length)details.push(step.name+" uses "+step.depends_on.join(", "));
 }
-for(const u of r.usage||[])details.push(u.role+" · "+u.model+" · "+u.tokens+" tokens");
+for(const u of r.usage||[])details.push(u.role+" · "+u.model+" · "+u.tokens+" tokens"+(u.truncated?" · output limit reached":""));
 $("breakdown").textContent=details.join("\n");
 for(const src of r.sources){if(src.kind==="wiki"){
  const a=document.createElement("a");a.href=src.url;a.textContent="Wikipedia · "+src.label;a.target="_blank";a.rel="noopener noreferrer";$("links").append(a);

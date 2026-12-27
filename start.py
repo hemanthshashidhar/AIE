@@ -161,7 +161,11 @@ def main():
     action.add_argument("--report", type=Path, help="Recompute local pilot or development results")
     action.add_argument("--benchmark", choices=SIZES)
     parser.add_argument("--request-cap", type=int, help="Refuse a benchmark above this attempt ceiling")
+    parser.add_argument("--output-tokens", type=int, help="Interactive output ceiling per call, 32 to 1024")
     args = parser.parse_args()
+    if args.output_tokens is not None and (args.benchmark or not args.live
+            or not 32 <= args.output_tokens <= 1024):
+        parser.error("--output-tokens applies only to live interactive use and must be 32 to 1024")
     if args.ask is not None and not args.ask.strip():
         parser.error("Provide a nonempty question")
     if args.request_cap is not None and not args.benchmark:
@@ -216,7 +220,8 @@ def main():
                     except (GetPassWarning, EOFError):
                         parser.error("Hidden input unavailable. Configure credentials securely on the local machine.")
             limit = plan["maximum_attempts"] if args.benchmark else 12
-            session = Session(client, key, model, "runs", limit, args.provider, reviewer=args.reviewer)
+            session = Session(client, key, model, "runs", limit, args.provider, reviewer=args.reviewer,
+                              output_tokens=args.output_tokens or 128)
             print("Attempt log:", session.path)
         if args.benchmark == "tools":
             from tool_trial import run_trial, summarize_trial

@@ -179,7 +179,7 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         else:
             reply = session.ask(prompt)
         result["usage"].append(dict(role=role, model=reply.model, provider=reply.provider,
-                                    tokens=reply.tokens))
+                                    tokens=reply.tokens, truncated=getattr(reply,"truncated",False) is True))
         result["calls"] += 1
         result["tokens"] += reply.tokens
         if role not in ("critic", "alternative"):
@@ -270,6 +270,11 @@ def solve(question, notes="", session=None, compare=False, share=False, *, facts
         result.update(answer=answer, route="Targeted repair" if calls == 2 else "Model",
                       check=flag or "No detected format issue. Facts unverified.")
     trace.append(result["route"])
+    cut_short = [u["role"] for u in result["usage"] if u["truncated"]]
+    if cut_short:
+        warning += "Output limit reached for " + ", ".join(cut_short) + ". Check for incomplete text. "
+        # Avoid carrying potentially incomplete context into later answers.
+        result["context_eligible"] = False
     result["check"] = warning + result["check"]
     result["seconds"] = round(perf_counter()-start, 4)
     return result

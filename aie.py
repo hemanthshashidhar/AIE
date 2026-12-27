@@ -22,6 +22,7 @@ class Reply:
     tokens: int
     cost: Decimal
     seconds: float
+    truncated: bool = False
 
 
 MAX_OUTPUT = 128
@@ -85,7 +86,8 @@ def decode_reply(data, elapsed):
             raise ValueError
     except (TypeError, KeyError, IndexError, ValueError):
         raise BilledFailure(cost) from None
-    return Reply(answer, model, provider, count, cost, elapsed)
+    return Reply(answer, model, provider, count, cost, elapsed,
+                 truncated=data["choices"][0].get("finish_reason") == "length")
 
 
 def completion(client: "httpx.Client", key: str, model: str, prompt: str,

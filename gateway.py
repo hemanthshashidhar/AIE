@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 import httpx
-from aie import decode_reply, BilledFailure
+from aie import decode_reply, BilledFailure, MAX_OUTPUT
 
 
 class Halt(RuntimeError):
@@ -48,13 +48,16 @@ def discover(client):
 
 
 class Session:
-    def __init__(self, client, key, model, directory, limit=12, provider=None, interval=3.2, reviewer=None):
+    def __init__(self, client, key, model, directory, limit=12, provider=None, interval=3.2, reviewer=None, output_tokens=MAX_OUTPUT):
         if not re.fullmatch(r"[\w.-]+/[\w.-]+:free", model) or not key.strip():
             raise ValueError("A free model and local key are required")
         if type(limit) is not int or not 1 <= limit <= 540:
             raise ValueError("Invalid call ceiling")
         if reviewer is not None and (not re.fullmatch(r"[\w.-]+/[\w.-]+:free", reviewer) or reviewer==model):
             raise ValueError("Choose a distinct free reviewer")
+        if type(output_tokens) is not int or not 32 <= output_tokens <= 1024:
+            raise ValueError("Choose an output token limit from 32 to 1024")
+        self.output_tokens = output_tokens
         self.reviewer, self.review_route = reviewer, None
         self.client, self.key, self.model = client, key, model
         self.synthetic = isinstance(client._transport, httpx.MockTransport)
@@ -87,7 +90,7 @@ class Session:
             if self.provider:
                 routing["only"] = [self.provider]
             payload = {"model": model, "provider": routing, "temperature": 0,
-                       "max_tokens": 128, "messages": [{"role": "user", "content": prompt}]}
+                       "max_tokens": self.output_tokens, "messages": [{"role": "user", "content": prompt}]}
             time.sleep(max(0, self.last + self.interval - time.monotonic()))
             self.count += 1
             self.stopped = True
@@ -103,7 +106,7 @@ class Session:
                     raise Halt(f"HTTP {r.status_code}. Check free quota, key and provider availability.")
                 from decimal import Decimal
                 reply = decode_reply(r.json(parse_float=Decimal), time.monotonic()-self.last)
-                recorded.update(cost=str(reply.cost), tokens=reply.tokens)
+                recorded.update(cost=str(reply.cost), tokens=reply.tokens, truncated=reply.truncated)
                 if reply.cost != 0:
                     raise Halt("Unexpected charge. Review provider usage before continuing.")
                 route = (reply.model, reply.provider)

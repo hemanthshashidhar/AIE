@@ -50,6 +50,8 @@ def preflight():
 
 
 def run_trial(session):
+    if session.output_tokens != 128:
+        raise ValueError("Benchmark output limit must be 128 tokens")
     questions = cases()
     if (not session.provider or not session.provider.strip() or session.reviewer
             or session.count or session.remaining < len(questions)):

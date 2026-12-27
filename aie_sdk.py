@@ -73,7 +73,7 @@ class Client:
 
 
 @contextmanager
-def openrouter(*, api_key, model, provider, max_requests, directory="runs", remember=False):
+def openrouter(*, api_key, model, provider, max_requests, directory="runs", remember=False, output_tokens=128):
     """Open a pinned free session for a limited number of requests."""
     import httpx
     from gateway import Session
@@ -83,7 +83,8 @@ def openrouter(*, api_key, model, provider, max_requests, directory="runs", reme
     if type(max_requests) is not int or not 1 <= max_requests <= 12:
         raise ValueError("The interactive session ceiling must be between 1 and 12")
     with httpx.Client(trust_env=False) as http:
-        session = Session(http, api_key, model, directory, limit=max_requests, provider=provider)
+        session = Session(http, api_key, model, directory, limit=max_requests, provider=provider,
+                          output_tokens=output_tokens)
         client = Client(session=session, remember=remember)
         try:
             yield client

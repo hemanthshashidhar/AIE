@@ -21,6 +21,8 @@ def save(path, data):
 
 
 def benchmark(session, split):
+    if session.output_tokens != 128:
+        raise ValueError("Benchmark output limit must be 128 tokens")
     if split == "heldout":
         data = Path(__file__).with_name("heldout_v1.json").read_bytes()
         if hashlib.sha256(data).hexdigest() != "ff04f97d28207da207822524de0ff0368534e24761cd1540abdd388f40173fc1":

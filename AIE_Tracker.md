@@ -103,3 +103,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Structured output replay. 226 tests passed. Synthetic replay isolated fence removal over 600 pairs with 150 fewer simulated calls and 75 additional exact strings. All 75 deliberately false values remained structurally valid. No model calls or spend. Next, support explicitly grounded field extraction where source values can be checked independently.
 
 27 December 2026 • Source-linked field extraction. 231 tests and the dashboard simulation passed. One hundred shuffled six-field examples preserved exact values and source labels. Missing and conflicting values blocked partial output. No network or spending. Next, strengthen release checks for untrusted inputs and route accounting.
+
+27 December 2026 • Interactive output budget. 236 offline tests and dashboard handlers passed. Configurable 32–1,024 tokens per call, default 128. Provider-reported length stops flag the affected role and prevent history reuse. Both experiments reject overrides. No live usage or credits. Next, review interaction between completion limits and retry budgets.
