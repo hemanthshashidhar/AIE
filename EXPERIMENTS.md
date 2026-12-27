@@ -86,3 +86,5 @@ Correct on D04, D12, D22 and D25, incorrect on D08 and abstained on 25/30. The f
 ## Short context • 27 December 2026
 
 Run `python -S context_eval.py`. At baf73f9 the selector retrieved every required exchange in 40 seeded eight-turn conversations. However it also included a superseded field in all eight requests about a current value. Only 32/40 included the required information without obsolete values. Historical questions explicitly require both old and new exchanges. The measurement checks selected indices, ordering, four-turn capacity and serialized character budget. No generation or stored conversation data is involved.
+
+27 Dec 2026 • After the reference measurement in 16fdac8, the selector now prefers the latest matching user declaration on explicit current-field queries. The same test reached 40/40 required sets with no obsolete field in the eight current-value examples. Serialized content for those eight cases fell from 1,960 to 1,447 characters. This is a regression check on examples used to design the rule. It does not measure token savings or generated answer quality.

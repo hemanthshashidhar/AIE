@@ -178,7 +178,7 @@ def _solve(question, notes, session, compare, share, facts, web, review,
         trace.append(f"Using {len(positions)} earlier exchanges")
     elif eligible and turns:
         # Do not spend a call if the latest turn could not be included.
-        result.update(answer="The last exchange is too long. Clear context and restate the relevant details.",
+        result.update(answer="Required exchanges exceed the context limit. Clear context and restate the relevant details.",
                       check="No model call made", route="Clarify", context_eligible=False,
                       seconds=round(perf_counter()-start, 4))
         trace.append(result["route"])
