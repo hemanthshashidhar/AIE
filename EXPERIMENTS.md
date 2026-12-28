@@ -94,3 +94,11 @@ Run `python -S context_eval.py`. At baf73f9 the selector retrieved every require
 ## Arithmetic boundaries • 28 December 2026
 
 Run `python -S arithmetic_eval.py`. Against 6d9dd0e, seed 28 generated 25 inputs per family, with integer identities and exact fractions as references. The engine solved 25/25 terminating controls. It missed all 75 fraction, cancellation and leading-dot percentage cases. Of 50 ambiguous division-before-percent cases it abstained on 23 and returned a wrong numeric answer on 27, including all 25 named plans. For example, `1/2% of 50` produced 2500. Require explicit grouping or a plain rate for such inputs. The target is 150/150 on these six regression families with zero calls. This diagnostic does not change E01 or E02.
+
+28 December 2026 • 45f9c3e records the original arithmetic diagnostic. After 4612e14 all 100 exact computations matched and all 50 ambiguous inputs stopped without a numeric answer. E02 still selects T01–T08, with zero local errors. These are targeted development checks. They do not estimate live performance.
+
+## Interactive ablations • 28 December 2026
+
+1398337 and 87c5553 introduce optional writing hints. Fixture checks isolated a hint on the same direct request, holding call count at one. Joint planner and reviewer tests verified which prompts changed. 59b4b60 and c8112f3 add a per-pair diagnostic that reports both directions of structure change, exact numeric agreement and ungraded cases. Numeric agreement uses the local result as a reference and structure checks reuse the runtime validator. Neither provides independent evidence of improved model quality. No real provider requests were made.
+
+At 0b54d1b the selector showed the full passage for 17 clipped or qualified examples in a single mock selection per case. Seven complete spans remained usable and four subword selections fell back to retrieval. These examples target omissions such as a lost minus sign or decimal component. The rules cannot ensure entailment.

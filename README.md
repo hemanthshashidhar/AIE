@@ -1,6 +1,6 @@
 # AIE • Adaptive Intelligence Engine
 
-AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.9.1 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
+AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.10 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
 
 [Tracker](AIE_Tracker.md) · [Roadmap](ROADMAP.md) · [Experiment register](EXPERIMENTS.md)
 
@@ -62,6 +62,20 @@ The preview only recommends a route. The comparison reads manifests alone, so ru
 For each of 30 questions, exclude all results for that question across all models. Rank routes by correct count, then fewer failures, calls and tokens, then model name and declared strategy order. Compare a global choice trained on the other 29 questions with a choice trained on up to five similar questions. Similarity uses Jaccard overlap of lowercased words and adjacent pairs with numbers normalized. Require at least three shared features and 0.12 similarity per neighbor. Fewer than three neighbors triggers the global choice. Preview uses all 30 training examples and is separate from evaluation.
 
 The dashboard shows how many questions still have enough neighbors after stripping the repeated output instructions from both sides. This measures sensitivity to phrasing. The recorded answers and prompts sent to models never change. Timing excludes the local selector. These small, template-heavy comparisons cannot justify live promotion.
+
+## Comparing an answer
+
+Enable **Compare with raw model** or pass `compare=True` to the client. The raw call uses the same selected conversation context when eligible. It consumes one slot inside the existing call limit and can reduce the budget available for planning or repair. Both responses and their individual call and token totals appear in the dashboard. CLI and API results include a `comparison` object only when a pair was collected.
+
+- Calculator, interval, list and discount results support exact comparison with a single decimal or fraction. Agreement does not check task interpretation. Prose, units and approximations outside the accepted syntax receive no verdict.
+- JSON, bullet, word and Python rules check structure only. The comparison records both passes, both failures and either direction of change. A wrong value can pass. Generated Python is never run.
+- Truncation suppresses automatic grading. Open-ended answers require independent review. Interactive pairs are diagnostics. Use controlled benchmarks for performance claims.
+
+### Writing guidance
+
+Requests beginning with a supported debugging, comparison, rewriting, summary, planning, explanation or research instruction can receive a short writing hint. The trace and `prompt_profile` identify the selected style. The hint costs input tokens and adds no calls. It does not modify baseline, planner, critic, judge, structured JSON, Python, source selection or math protocols. The feature does not activate research tools.
+
+For a prompt-only ablation, use a fresh context, the same endpoint, `mode="direct"` and `max_calls=1`. Compare the default with `task_hints=False` in Python or the API. The dashboard checkbox and CLI `--no-task-hints` with `--ask` control the same setting. No live quality gain has been established.
 
 ## Planning and verification
 
@@ -241,6 +255,8 @@ For a local UI behavior check run `python dashboard_check.py` with Node 18+ and 
 
 ## Local quantities
 
+Direct calculations use exact decimal operations and fall back to bounded fractions for expressions such as `2/3` and `(1/3)*3`. For a fractional percent, type `.5% of 50`. A rate immediately after division is ambiguous. Type `1 / (2% of 50)` to divide by the percentage result. Run `python3 -S arithmetic_eval.py` for the offline checks.
+
 Try `bash run.sh --offline --ask 'convert 5 miles to km'`, `median of 4, 9, 10, 20`, `15% off 249.50` or `minutes from 23:50 to 00:12 next day`. Overnight intervals require an explicit next day. Times assume a constant offset. Use plain numbers without thousands separators. List operations accept 2–40 values. Conversion supports common length, mass, duration, volume and temperature units. Nonterminating values are displayed as fractions. Unrecognized requests fall through to the normal controller.
 
 ## E02 paired tools diagnostic
@@ -285,7 +301,7 @@ A shared OpenRouter session processes model-enabled questions in sequence. This 
 
 ## Checking a quotation
 
-When a model selects a supported span, the dashboard opens its source and highlights the exact match. Repeated or partial-word spans are rejected. If common English qualifiers such as “not” or “except” occur outside the selection, AIE shows the entire retrieved snippet in the answer. This rule can miss context or show more than necessary. Verify the original document. The API citation uses a one-based source index and zero-based Unicode code point offsets with an exclusive end.
+When a model selects a supported span, the dashboard opens its source and highlights the exact match. Repeated or partial-word spans are rejected, including boundaries inside combining marks or underscore identifiers. When a quote cuts through a recognized amount, date, time or signed value, AIE displays the surrounding passage. If common English qualifiers such as “not” or “except” occur outside the selection, AIE shows the entire retrieved snippet in the answer. This rule can miss context or show more than necessary. Verify the original document. The API citation uses a one-based source index and zero-based Unicode code point offsets with an exclusive end.
 
 ## Private document questions
 

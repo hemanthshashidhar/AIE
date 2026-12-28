@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**28 December 2026 · Checkpoint 17 · Workbench 0.9.1**
+**28 December 2026 · Checkpoint 18 · Workbench 0.10**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -52,6 +52,10 @@ The project owner controls product decisions and spending. Codex maintains the i
 | 18 | Shared request budget | Passed with mocks | Threaded tests and deferred CLI credentials |
 | 19 | Second category classifier | Negative result | 4/30 correct, 1 incorrect, 25 abstentions. No promotion |
 | 20 | Release verification | Passed offline | Source export, full suite, JavaScript handlers, SDK and fixture replays |
+| 21 | Arithmetic boundaries | Passed offline | All 150 generated checks passed including 50 ambiguous cases |
+| 22 | Task-specific prompting | Passed with mocks | Seven writing profiles, optional switch, unchanged baseline and frozen workflows |
+| 23 | Interactive comparison | Passed with mocks | Raw and enhanced usage, structure regressions and numeric agreement in API and dashboard |
+| 24 | Citation boundaries | Passed offline | Signs, dates, numeric context and Unicode word boundaries |
 | 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
 | 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
 | 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
@@ -133,3 +137,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Conversation undo. 268 offline tests plus local HTTP handlers passed. Verified that removing the last remembered exchange makes no request, preserves prior history and excludes the removed turn from the next prompt. Next, evaluate reliable output handling for malformed and incomplete adapter responses.
 
 28 December 2026 • Checkpoint 17. Restored the workspace and checked main at e297e97. Provider failures now preserve valid usage fields independently, reject ambiguous duplicate fields and discard partial errors. No automatic retries. 273 offline tests and the local dashboard simulation passed from a clean export. No credits or live model calls. Next, prioritize the pinned same-model smoke check and E02 when authorized. Keep automatic learned routing disabled.
+
+28 December 2026 • Checkpoint 18. Items 21–24. Verified a clean export through 0b54d1b with 297 tests, local dashboard simulation and offline diagnostics. Fixed ambiguous rate handling after 27 incorrect answers and 75 misses in the reference set. Added seven optional writing hints, separate comparison metrics and safer quote handling. No external inference or spending. Full browser layout and hint effectiveness remain unmeasured. Next, test multi-field updates and retention of unusable answers in short conversation context.
