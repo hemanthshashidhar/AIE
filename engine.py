@@ -7,6 +7,7 @@ from evidence import conflict, directive, extract_fields
 from intent import missing_input, summary_requested
 from excerpts import highlights
 from conversation import select_context
+from comparison import compare_answers
 from algebra import equation
 from quantities import quantity
 from math_tool import operands, request_plan
@@ -331,5 +332,7 @@ def _solve(question, notes, session, compare, share, facts, web, review,
         # Avoid carrying potentially incomplete context into later answers.
         result["context_eligible"] = False
     result["check"] = warning + result["check"]
+    if result["raw"] is not None:
+        result["comparison"] = compare_answers(result, contract or function)
     result["seconds"] = round(perf_counter()-start, 4)
     return result
