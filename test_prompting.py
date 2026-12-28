@@ -67,3 +67,29 @@ class TaskHints(unittest.TestCase):
             self.assertNotIn("prompt_profile", solve(text, session=s, **kwargs))
             for call in s.ask.call_args_list:
                 self.assertNotIn(guidance(text)[1], call.args[0])
+
+    def test_python_client(self):
+        from aie_sdk import Client
+        s = session("ok", "ok")
+        client = Client(session=s)
+        self.assertEqual(client.ask("Explain sorting")["prompt_profile"], "explain")
+        self.assertNotIn("prompt_profile", client.ask("Explain sorting", task_hints=False))
+        with self.assertRaises(ValueError):
+            client.ask("Explain sorting", task_hints=1)
+        self.assertEqual(s.ask.call_count, 2)
+
+    def test_request_schema(self):
+        from start import Question
+        self.assertTrue(Question(question="Hi").task_hints)
+        self.assertFalse(Question(question="Hi", task_hints=False).task_hints)
+        with self.assertRaises(ValueError):
+            Question(question="Hi", task_hints="false")
+
+    def test_cli_isolation(self):
+        import subprocess
+        import sys
+        for args in ([], ["--benchmark", "tools"]):
+            result = subprocess.run([sys.executable, "start.py", "--no-task-hints", *args],
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("--no-task-hints requires --ask", result.stderr)

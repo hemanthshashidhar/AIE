@@ -41,6 +41,7 @@ class Question(BaseModel):
     document: str | None = Field(default=None, min_length=1, max_length=40000)
     table: str | None = Field(default=None, max_length=400000)
     notes: str = Field(default="", max_length=40000)
+    task_hints: StrictBool = True
     compare: StrictBool = False
     share: StrictBool = False
     web: StrictBool = False
@@ -105,7 +106,7 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
                 return result
             result = solve(q.question, q.notes, session, q.compare, q.share,
                          table=q.table, facts=memory.edit(q.profile) if q.recall and q.table is None else None,
-                         web=q.web, review=q.review, mode=q.mode, max_calls=q.max_calls,
+                         web=q.web, review=q.review, task_hints=q.task_hints, mode=q.mode, max_calls=q.max_calls,
                          turns=[{"question":t.question, "answer":t.answer} for t in q.turns])
             result["ticket"] = ratings.offer(result)
             return result
@@ -187,6 +188,7 @@ def main():
     parser.add_argument("--max-calls", type=int, choices=range(5), default=None, help="LLM calls per interactive question")
     parser.add_argument("--review", action="store_true")
     parser.add_argument("--wiki", action="store_true", help="Send question to English Wikipedia")
+    parser.add_argument("--no-task-hints", action="store_true", help="Disable task-specific writing guidance for --ask")
     parser.add_argument("--compare", action="store_true")
     action.add_argument("--audit")
     parser.add_argument("--no-browser", action="store_true")
@@ -198,6 +200,8 @@ def main():
     if args.output_tokens is not None and (args.benchmark or not args.live
             or not 32 <= args.output_tokens <= 1024):
         parser.error("--output-tokens applies only to live interactive use and must be 32 to 1024")
+    if args.no_task_hints and not args.ask:
+        parser.error("--no-task-hints requires --ask")
     if args.ask is not None and not args.ask.strip():
         parser.error("Provide a nonempty question")
     if args.request_cap is not None and not args.benchmark:
@@ -278,7 +282,8 @@ def main():
             if args.benchmark == "smoke":
                 print("One-case connectivity check only. No quality claim.")
         elif args.ask:
-            print(json.dumps(solve(args.ask, session=session, compare=args.compare, web=args.wiki, review=args.review, mode=args.mode, max_calls=4 if args.max_calls is None else args.max_calls), indent=2))
+            print(json.dumps(solve(args.ask, session=session, compare=args.compare, web=args.wiki, review=args.review,
+                                   task_hints=not args.no_task_hints, mode=args.mode, max_calls=4 if args.max_calls is None else args.max_calls), indent=2))
         else:
             url = "http://127.0.0.1:8765"
             print(url, flush=True)

@@ -57,6 +57,12 @@ async function main() {
   assert.equal(el("turnList").textContent,"");
   await ask("Clean slate");
   assert.deepEqual(payload.turns,[]);
+  el("taskHints").checked=true;
+  assert.equal((await ask("Explain recursion")).prompt_profile,"explain");
+  assert.match(el("route").textContent,/Writing guidance/);
+  el("taskHints").checked=false;
+  assert.equal((await ask("Explain recursion")).prompt_profile,undefined);
+  assert.equal(payload.task_hints,false);
   el("follow").checked=true;
   for(let i=0;i<9;i++)await ask("Topic number "+i);
   assert.match(el("turnCount").textContent,/^8 of 8/);

@@ -63,6 +63,8 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <select id="reason"><option value="adaptive">Adaptive</option><option value="direct">Skip planning</option><option value="plan">Plan first</option><option value="math">Math word problem</option></select></label>
 <p>Math mode uses up to 2 calls to choose operations on 2–8 numbers in this question. It ignores chat history. Check the steps before relying on the result.</p>
 <p>Planning uses 2 calls. With 4 available, a critic can request one revision. A configured reviewer may receive your question and draft.</p>
+<label><input id="taskHints" type="checkbox" autocomplete="off" checked> Adapt writing guidance to the task</label>
+<p>One short hint for supported tasks. No extra model calls. Switch off to compare with standard prompting.</p>
 <label>Model call limit per question
 <select id="budget"><option value="0">0 · No model</option><option value="1">1 · Single call</option><option value="2">2 · Allow repair</option><option value="3">3 · Allow review</option><option value="4" selected>4 · Review and compare</option></select></label><br><label><input id="compare" type="checkbox"> Compare with raw model (one extra call)</label><br>
 <label><input id="review" type="checkbox"> Compare two drafts for general questions (2–3 calls)</label><br>
@@ -243,7 +245,7 @@ if(docFile){
 }
 if(profile!==$("profile").value||version!==contextVersion||docFile!==$("docFile").files?.[0])throw Error("Source changed. Run again.");
 const follow=!docFile&&live&&$("reason").value!=="math"&&$("follow").checked&&table===null&&!$("recall").checked&&!$("wiki").checked&&!$("notes").value.trim();
-const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify(docFile?{question,document:documentText}:{table,mode:$("reason").value||"adaptive",question,turns:follow?turns:[],notes:$("notes").value,compare:$("compare").checked,max_calls:Number($("budget").value),share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
+const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},body:JSON.stringify(docFile?{question,document:documentText}:{table,mode:$("reason").value||"adaptive",question,task_hints:$("taskHints").checked,turns:follow?turns:[],notes:$("notes").value,compare:$("compare").checked,max_calls:Number($("budget").value),share:$("share").checked,review:$("review").checked,web:$("wiki").checked,recall:$("recall").checked,profile:$("profile").value})});
 const r=await res.json();if(!res.ok)throw Error(typeof r.detail==="string"?r.detail:"Check your question.");
 if(profile!==$("profile").value||version!==contextVersion){
  $("answer").textContent="Context changed. Previous result discarded.";return;

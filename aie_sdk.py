@@ -62,11 +62,11 @@ class Client:
             return len(self._history)
 
     def ask(self, question: str, *, notes="", table=None, max_calls=4, compare=False,
-            mode="adaptive", review=False, share=False):
+            mode="adaptive", review=False, share=False, task_hints=True):
         """Run a request. A zero call limit never contacts the adapter."""
         if not isinstance(question, str) or not isinstance(notes, str):
             raise ValueError("Question and notes must be text")
-        if any(type(flag) is not bool for flag in (compare, review, share)):
+        if any(type(flag) is not bool for flag in (compare, review, share, task_hints)):
             raise ValueError("Use explicit booleans for request options")
         if table is not None and (not isinstance(table, str) or notes.strip()):
             raise ValueError("Supply a text table or notes separately")
@@ -75,7 +75,7 @@ class Client:
                 raise RuntimeError("Client closed")
             result = solve(question, notes, self._session if max_calls else None,
                            compare, share, table=table, max_calls=max_calls,
-                           review=review, mode=mode, turns=list(self._history))
+                           review=review, mode=mode, task_hints=task_hints, turns=list(self._history))
             if self._remember and result.get("context_eligible") and result["calls"]:
                 self._history.append({"question": question, "answer": result["answer"]})
             return result
