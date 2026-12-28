@@ -9,7 +9,7 @@ NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,31}")
 
 
 def expand_rates(expr):
-    """Expand a literal rate only when it starts a term, never a divisor."""
+    """Expand a decimal or parenthesized fractional rate at the start of a term."""
     expr = expr.replace("×", "*").replace("÷", "/")
     def rate(match):
         prior = expr[:match.start()].rstrip("+- \t")
@@ -18,7 +18,8 @@ def expand_rates(expr):
         if prior.endswith("/") or (prefix and prefix[-1] not in "(*+-"):
             raise ValueError("Ambiguous percentage. Use a decimal rate or explicit parentheses.")
         return "(" + match[1] + "/100)*"
-    return re.sub(r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)\s*%\s+of\s+", rate, expr, flags=re.I)
+    literal = r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+|\(\s*[0-9]+\s*/\s*[0-9]+\s*\))"
+    return re.sub(literal + r"\s*%\s+of\s+", rate, expr, flags=re.I)
 
 
 def _read(text):

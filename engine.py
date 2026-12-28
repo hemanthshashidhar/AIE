@@ -3,6 +3,7 @@ import ast
 import json
 from collections import Counter
 from contextlib import nullcontext
+from datetime import date
 from evidence import conflict, directive, extract_fields
 from intent import missing_input, summary_requested
 from excerpts import highlights
@@ -28,7 +29,31 @@ OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
        ast.Div: operator.truediv}
 
 
+def _calendar_input(text):
+    """Bare calendar dates can also parse as division or subtraction."""
+    match = re.fullmatch(r"(?:what is )?(\d{1,4})([/\-])(\d{1,2})\2(\d{1,4})\??",
+                         text.strip(), re.I)
+    if not match:
+        return False
+    first, _, middle, last = match.groups()
+    if len(first) == 4 and len(last) <= 2:
+        options = [(first, middle, last)]
+    elif len(first) <= 2 and len(last) == 4:
+        options = [(last, middle, first), (last, first, middle)]
+    else:
+        return False
+    for year, month, day in options:
+        try:
+            date(int(year), int(month), int(day))
+            return True
+        except ValueError:
+            continue
+    return False
+
+
 def _expression(text):
+    if _calendar_input(text):
+        raise ValueError("This looks like a date. Specify a date question or prefix arithmetic with Calculate.")
     expr = text.strip().rstrip("?").lower()
     expr = re.sub(r"^(?:what is|calculate|compute|solve)\s+", "", expr)
     if len(expr) > 150 or not re.fullmatch(r"(?:[0-9.()+*/×÷% -]|of)+", expr):
@@ -148,7 +173,9 @@ def _solve(question, notes, session, compare, share, facts, web, review,
     try:
         expr = _expression(question)
     except ValueError as exc:
-        return local_result("Clarify", str(exc), "No numeric answer returned.")
+        if not notes.strip():
+            return local_result("Clarify", str(exc), "No numeric answer returned.")
+        expr = ""  # explicit sources may contain the requested date
     exact = _decimal(expr)
     if exact is None and "/" in expr and re.fullmatch(r"[0-9.()+*/ -]{1,150}", expr):
         try:

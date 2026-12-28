@@ -41,3 +41,22 @@ class ArithmeticBoundaries(unittest.TestCase):
     def test_prose_does_not_become_calculator_input(self):
         from test_policy import session
         self.assertEqual(solve("Explain 2% of revenue", session=session("ok"))["answer"], "ok")
+
+    def test_parenthesized_rate(self):
+        for expr, expected in [("(1/2)% of 50", "0.25"), ("(1 / 3)% of 100", "1/3")]:
+            self.assertEqual(solve(expr)["answer"], expected)
+            self.assertEqual(calculate_plan("x="+expr)[0]["value"], expected)
+        self.assertEqual(solve("(1/0)% of 40")["route"], "Clarify")
+        self.assertEqual(solve("4 / (1/2)% of 40")["route"], "Clarify")
+
+    def test_calendar_inputs_do_not_become_arithmetic(self):
+        s = Mock()
+        for text in ("2025/10/31", "28-12-2026", "12/28/2026", "What is 2024-02-29?"):
+            result = solve(text, session=s, compare=True)
+            self.assertEqual(result["route"], "Clarify")
+            self.assertIn("date", result["answer"])
+        s.ask.assert_not_called()
+        self.assertEqual(solve("Calculate 2025/10/31")["answer"], "405/62")
+        self.assertEqual(solve("2026 - 12 - 28")["answer"], "1986")
+        self.assertEqual(solve("10/2/5")["answer"], "1")
+        self.assertEqual(solve("2025/10/31", notes="Launch 2025/10/31")["route"], "Passage retrieval")
