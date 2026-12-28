@@ -15,6 +15,7 @@ from review import deliberate
 from policy import infer, constrained
 from orchestration import planned, strategy
 from python_check import detect
+from prompting import guidance
 from knowledge import local, research, select_span
 import operator
 import re
@@ -71,18 +72,20 @@ def _decimal(expr):
 
 
 def solve(question, notes="", session=None, compare=False, share=False, *, facts=None,
-          web=False, review=False, max_calls=4, table=None, mode="adaptive", turns=()):
+          web=False, review=False, max_calls=4, table=None, mode="adaptive", turns=(), task_hints=True):
     # Shared live sessions serialize whole answers so the budget cannot be
     # consumed between a planner call and the final response.
     scope = getattr(type(session), "request_scope", None)
     with scope(session) if max_calls and callable(scope) else nullcontext():
         return _solve(question, notes, session, compare, share, facts, web, review,
-                      max_calls, table, mode, turns)
+                      max_calls, table, mode, turns, task_hints)
 
 
 def _solve(question, notes, session, compare, share, facts, web, review,
-           max_calls, table, mode, turns):
+           max_calls, table, mode, turns, task_hints):
     start = perf_counter()
+    if type(task_hints) is not bool:
+        raise ValueError('Use a boolean for task_hints')
     if mode not in ("adaptive", "direct", "plan", "math"):
         raise ValueError("Unknown planning mode")
     if not question.strip() or len(question) > 4000 or len(notes) > 40000:
@@ -206,7 +209,15 @@ def _solve(question, notes, session, compare, share, facts, web, review,
         trace.append(result["route"])
         return result
 
+    hint = guidance(question) if task_hints and needs_model and available and not math_mode else None
+
     def generate(prompt, role="writer"):
+        if hint and role in ("writer", "alternative", "revision"):
+            name, instruction = hint
+            if "prompt_profile" not in result:
+                result["prompt_profile"] = name
+                trace.append("Writing guidance · " + name)
+            prompt = "Within the requested format and constraints: " + instruction + "\n" + prompt
         prompt = context + prompt
         if remaining() <= 0:
             raise RuntimeError("Policy exceeded request budget")
@@ -224,6 +235,8 @@ def _solve(question, notes, session, compare, share, facts, web, review,
 
     contract = infer(question) if needs_model else None
     function = detect(question) if needs_model and not contract else None
+    if function or (contract and contract.shape):
+        hint = None  # avoid competing with strict serialization instructions
     if compare and session is not None and (not math_mode or inputs):
         if remaining() > int(needs_model):
             result["raw"] = generate(question, "baseline")
