@@ -40,3 +40,42 @@ class Citation(TestCase):
             r = solve("trail late",text,session(reply,reply),share=True)
             self.assertEqual(r["route"],"Passage retrieval")
             self.assertNotIn("citation",r)
+
+    def test_numeric_fragments_preserve_the_passage_without_retry(self):
+        for value, quote in [
+                ("-5", "5"), ("− 20", "20"), ("15%", "15"), ("15 %", "15"),
+                ("₹9", "9"), ("$1,200.50", "200"), ("12.50", "12"), (".75", "75"),
+                ("12:30", "30"), ("2026-10-03", "2026"), ("A-123", "123"),
+                ("2/3", "3"), ("2 kg", "2"), ("5–10", "5"), ("≤ 17", "17"),
+                ("at most 26", "26"), ("tentative opening", "opening")]:
+            with self.subTest(value=value):
+                text = "Reported amount is " + value + "."
+                reply = json.dumps({"source":1, "quote":quote})
+                result = solve("Reported amount?", text, session(reply, reply), share=True)
+                self.assertEqual(result["calls"], 1)
+                self.assertEqual(result["route"], "Passage context")
+                self.assertIn(text, result["answer"])
+
+    def test_complete_spans_remain_usable(self):
+        for value in ("12.5%", "2026-10-03", "12:30", "19", "₹50", "ಬೆಂಗಳೂರು", "A-123"):
+            text = "Reported amount is " + value + "."
+            reply = json.dumps({"source":1,"quote":value})
+            result = solve("Reported amount?", text, session(reply,reply), share=True)
+            self.assertEqual(result["route"], "Source quotation", value)
+
+    def test_combining_character_and_identifier_boundaries(self):
+        for value, quote in [("ಬೆಂಗಳೂರು", "ಬೆ"), ("cafe\u0301", "cafe"),
+                             ("API_TOKEN", "TOKEN"), ("be\u200dta", "ta")]:
+            text = "Reported label is " + value
+            reply = json.dumps({"source":1,"quote":quote})
+            result = solve("Reported label?", text, session(reply,reply), share=True)
+            self.assertEqual(result["route"], "Passage retrieval", value)
+
+    def test_normalized_edges_keep_offsets_and_ambiguity_checks(self):
+        for text, expected in [("Item  7 in stock", True), ("Item  7 in stock, 7.", False)]:
+            reply = '{"source":1,"quote":"  7 "}'
+            result = solve("Item?", text, session(reply,reply), share=True)
+            self.assertEqual("citation" in result, expected)
+            if expected:
+                span = result["citation"]
+                self.assertEqual(text[span["start"]:span["end"]], "7")

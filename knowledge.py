@@ -8,6 +8,7 @@ from math import log
 from pathlib import Path
 import re
 import sqlite3
+import unicodedata
 
 
 class Memory:
@@ -117,6 +118,31 @@ def citation_fields(pairs):
     return fields
 
 
+def _word_part(c):
+    return c.isalnum() or c == "_" or unicodedata.category(c).startswith("M") or c in "\u200c\u200d"
+
+
+def _split_word(text, cut):
+    return 0 < cut < len(text) and _word_part(text[cut-1]) and _word_part(text[cut])
+
+
+# Keep signed values, decimal places, dates, codes and denominations together.
+_VALUE = re.compile(
+    r"(?:[+\-−~<>≤≥±₹$£€¥#]\s*)*(?:[^\W_]+[-/])?\.?\d+"
+    r"(?:[.,:/\-–]\d+)*(?:\s*(?:[%‰°₹$£€¥]|kg\b|km\b|cm\b|mg\b|ml\b))?", re.I)
+_QUALIFIER = re.compile(
+    r"\b(?:not|no|never|cannot|without|unless|except|only if|at least|at most|up to|"
+    r"less than|more than|approximately|estimated|tentative|possibly|provisional)\b|n['’]t\b",
+    re.I)
+
+
+def _preserve_context(text, start, end):
+    if _QUALIFIER.search(text[:start]+" "+text[end:]):
+        return True
+    return any(token.start() < cut < token.end()
+               for token in _VALUE.finditer(text) for cut in (start, end))
+
+
 def select_span(question, docs, generate):
     """Model can only select a verbatim excerpt, never introduce extra claims."""
     sources = [d["text"] for d in docs]
@@ -139,15 +165,16 @@ def select_span(question, docs, generate):
                     and quote.strip() and quote in sources[index-1]):
                 text = sources[index-1]
                 pos = text.index(quote)
+                if text.find(quote, pos+1) != -1:
+                    raise ValueError("Select a unique span")
+                pos += len(quote) - len(quote.lstrip())
+                quote = quote.strip()
                 end = pos + len(quote)
-                if (text.find(quote,pos+1) != -1
-                        or (pos and text[pos-1].isalnum() and quote[0].isalnum())
-                        or (end < len(text) and text[end].isalnum() and quote[-1].isalnum())):
+                if (_split_word(text, pos) or _split_word(text, end)
+                        or text.find(quote) != text.rfind(quote)):
                     raise ValueError("Select a unique complete span")
-                outside = text[:pos]+" "+text[end:]
-                qualifier = re.search(r"\b(?:not|no|never|cannot|without|unless|except)\b|n['’]t\b",
-                                      outside, re.I)
-                return dict(source=index, quote=quote, start=pos, end=end, show_context=bool(qualifier),
+                preserve = _preserve_context(text, pos, end)
+                return dict(source=index, quote=quote, start=pos, end=end, show_context=preserve,
                             label=docs[index-1]["label"])
         except (ValueError,KeyError,TypeError,RecursionError):
             pass
