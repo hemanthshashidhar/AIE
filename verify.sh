@@ -15,6 +15,8 @@ fi
 "$python_bin" -S context_eval.py
 "$python_bin" -S context_updates.py
 "$python_bin" -S arithmetic_eval.py
+"$python_bin" -S hint_design.py
+bash run.sh --check --plan hints --request-cap 21
 "$python_bin" dashboard_check.py
 bash run.sh --check --plan tools --request-cap 12
 bash run.sh --offline --ask 'calc: net = total - tax; tax = 10% of total; total = 150'

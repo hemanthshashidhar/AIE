@@ -264,6 +264,12 @@ def main():
         session = None
         if args.live and args.max_calls != 0:
             session = OneShot(connect) if args.ask else connect()
+        if args.benchmark == "hints":
+            from hint_trial import read_report, run_hints
+            path = run_hints(session)
+            print("Saved", path)
+            print(json.dumps(read_report(path), indent=2))
+            return
         if args.benchmark == "tools":
             from tool_trial import run_trial, summarize_trial
             path = run_trial(session)
