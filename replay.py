@@ -49,7 +49,7 @@ def attempt(client, budget, prompt):
     except httpx.RequestError:
         record["result"] = "transport_error"
     except BilledFailure as exc:
-        record.update(result="malformed", cost=str(exc.cost))
+        record.update(result="malformed", cost=str(exc.cost), tokens=exc.tokens)
     except (ValueError, KeyError, TypeError, IndexError, DecimalException):
         record["result"] = "invalid_billing"
     else:

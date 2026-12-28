@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 import httpx
-from aie import decode_reply, BilledFailure, MAX_OUTPUT
+from aie import decode_reply, BilledFailure, MAX_OUTPUT, parse_cost, recorded_tokens, response_data
 
 
 class Halt(RuntimeError):
@@ -106,10 +106,20 @@ class Session:
                 r = self.client.post("https://openrouter.ai/api/v1/chat/completions",
                     headers={"Authorization": "Bearer " + self.key}, json=payload,
                     timeout=30, follow_redirects=False)
+                try:
+                    data = response_data(r)
+                except (ValueError, RecursionError):
+                    if r.status_code == 200:
+                        raise
+                    data = {}
+                count = recorded_tokens(data)
+                if count is not None:
+                    recorded["tokens"] = count
                 if r.status_code != 200:
-                    raise Halt(f"HTTP {r.status_code}. Check free quota, key and provider availability.")
-                from decimal import Decimal
-                reply = decode_reply(r.json(parse_float=Decimal), time.monotonic()-self.last)
+                    if isinstance(data.get("usage"),dict) and "cost" in data["usage"]:
+                        recorded["cost"] = str(parse_cost(data["usage"]["cost"]))
+                    raise Halt(f"HTTP {r.status_code}. Check provider usage and quota before retrying.")
+                reply = decode_reply(data, time.monotonic()-self.last)
                 recorded.update(cost=str(reply.cost), tokens=reply.tokens, truncated=reply.truncated)
                 if reply.cost != 0:
                     raise Halt("Unexpected charge. Review provider usage before continuing.")

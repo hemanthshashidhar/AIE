@@ -65,29 +65,62 @@ def parse_cost(value) -> Decimal:
     return cost
 
 
+def _unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Ambiguous response fields")
+    return fields
+
+
+def response_data(response):
+    data = response.json(parse_float=Decimal, object_pairs_hook=_unique_fields)
+    if not isinstance(data, dict):
+        raise ValueError("Invalid provider response")
+    return data
+
+
+def recorded_tokens(data):
+    usage = data.get("usage")
+    count = usage.get("total_tokens") if isinstance(usage, dict) else None
+    return count if type(count) is int and 0 <= count <= 10_000_000 else None
+
+
 class BilledFailure(ValueError):
     """A known charge must survive an unusable completion."""
 
-    def __init__(self, cost: Decimal):
+    def __init__(self, cost: Decimal, tokens=None):
         super().__init__("Invalid completion after metering")
         self.cost = cost
+        self.tokens = tokens
 
 
 def decode_reply(data, elapsed):
     usage = data["usage"]
     cost = parse_cost(usage["cost"])
+    count = recorded_tokens(data)
     try:
-        count = usage["total_tokens"]
-        answer = data["choices"][0]["message"]["content"]
-        model, provider = data["model"], data["provider"]
-        if type(count) is not int or count < 0 or not all(
-            isinstance(s, str) and s.strip() for s in (answer, model, provider)
-        ):
+        choices = data["choices"]
+        if data.get("error") is not None or not isinstance(choices,list) or len(choices) != 1:
             raise ValueError
+        choice = choices[0]
+        if not isinstance(choice,dict) or choice.get("error") is not None:
+            raise ValueError
+        finish = choice.get("finish_reason")
+        if finish not in (None, "stop", "length"):
+            raise ValueError
+        message = choice["message"]
+        if not isinstance(message,dict) or message.get("tool_calls") or message.get("function_call"):
+            raise ValueError
+        answer = message["content"]
+        model, provider = data["model"], data["provider"]
+        if count is None or not all(isinstance(s,str) and s.strip()
+                                    for s in (answer, model, provider)):
+            raise ValueError
+        for item in (answer, model, provider):
+            item.encode("utf8")
     except (TypeError, KeyError, IndexError, ValueError):
-        raise BilledFailure(cost) from None
-    return Reply(answer, model, provider, count, cost, elapsed,
-                 truncated=data["choices"][0].get("finish_reason") == "length")
+        raise BilledFailure(cost, count) from None
+    return Reply(answer, model, provider, count, cost, elapsed, truncated=finish == "length")
 
 
 def completion(client: "httpx.Client", key: str, model: str, prompt: str,
@@ -106,7 +139,7 @@ def completion(client: "httpx.Client", key: str, model: str, prompt: str,
         timeout=20, follow_redirects=False,
     )
     response.raise_for_status()
-    data = response.json(parse_float=Decimal)
+    data = response_data(response)
     return decode_reply(data, perf_counter()-start)
 
 

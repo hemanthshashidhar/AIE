@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**27 December 2026 · Checkpoint 16 · Workbench 0.9**
+**28 December 2026 · Checkpoint 17 · Workbench 0.9.1**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -131,3 +131,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 27 December 2026 • Context evaluation. 267 tests passed offline. Newest explicit field declarations now take priority for current-value questions. Stale selections fell from eight to zero on eight update cases. Historical requests retained both exchanges. The 40-case check is now part of verify.sh. No inference or spending. Next, check model-adapter verification and caller-controlled context deletion.
 
 27 December 2026 • Conversation undo. 268 offline tests plus local HTTP handlers passed. Verified that removing the last remembered exchange makes no request, preserves prior history and excludes the removed turn from the next prompt. Next, evaluate reliable output handling for malformed and incomplete adapter responses.
+
+28 December 2026 • Checkpoint 17. Restored the workspace and checked main at e297e97. Provider failures now preserve valid usage fields independently, reject ambiguous duplicate fields and discard partial errors. No automatic retries. 273 offline tests and the local dashboard simulation passed from a clean export. No credits or live model calls. Next, prioritize the pinned same-model smoke check and E02 when authorized. Keep automatic learned routing disabled.

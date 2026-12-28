@@ -1,6 +1,6 @@
 # AIE • Adaptive Intelligence Engine
 
-AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.9 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
+AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.9.1 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
 
 [Tracker](AIE_Tracker.md) · [Roadmap](ROADMAP.md) · [Experiment register](EXPERIMENTS.md)
 
