@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**28 December 2026 · Checkpoint 18 · Workbench 0.10**
+**28 December 2026 · Checkpoint 19 · Workbench 0.11**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -56,11 +56,14 @@ The project owner controls product decisions and spending. Codex maintains the i
 | 22 | Task-specific prompting | Passed with mocks | Seven writing profiles, optional switch, unchanged baseline and frozen workflows |
 | 23 | Interactive comparison | Passed with mocks | Raw and enhanced usage, structure regressions and numeric agreement in API and dashboard |
 | 24 | Citation boundaries | Passed offline | Signs, dates, numeric context and Unicode word boundaries |
+| 25 | Conversation retention and updates | Passed offline | 40 original and 32 multi-field cases. Skip unusable answers before storage |
+| 26 | E03 guided prompt comparison | Passed with mocks | Pinned 21-call plan, choice scoring, usage and interruption checks, CLI and local dashboard |
+| 27 | Date and rate ambiguity | Passed offline | Explicit arithmetic override and parenthesized fractional percentages |
 | 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
 | 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
 | 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
 
-**Next session** — Read AGENTS.md and compare the checkout with GitHub main. With authorized access, prioritize the pinned free smoke check, verify the journal and confirm remaining quota before the E02 diagnostic. Otherwise prioritize measuring multi-turn context selection and isolating effects of individual checks. Keep the held-out split untouched. Do not spend credits or save private content in fixtures.
+**Next session** — Read AGENTS.md and compare the checkout with GitHub main. With authorized access, prioritize the pinned free smoke check, verify the journal and confirm remaining quota before the E02 diagnostic. Otherwise test independent value checks for grounded structured replies. The JSON replay still contains 75 structurally valid wrong values. Keep E03 separate from the free endpoint smoke check and verify the 21-attempt budget before any authorized measurement. Keep the held-out split untouched. Do not spend credits or save private content in fixtures.
 
 ## Results
 
@@ -139,3 +142,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 28 December 2026 • Checkpoint 17. Restored the workspace and checked main at e297e97. Provider failures now preserve valid usage fields independently, reject ambiguous duplicate fields and discard partial errors. No automatic retries. 273 offline tests and the local dashboard simulation passed from a clean export. No credits or live model calls. Next, prioritize the pinned same-model smoke check and E02 when authorized. Keep automatic learned routing disabled.
 
 28 December 2026 • Checkpoint 18. Items 21–24. Verified a clean export through 0b54d1b with 297 tests, local dashboard simulation and offline diagnostics. Fixed ambiguous rate handling after 27 incorrect answers and 75 misses in the reference set. Added seven optional writing hints, separate comparison metrics and safer quote handling. No external inference or spending. Full browser layout and hint effectiveness remain unmeasured. Next, test multi-field updates and retention of unusable answers in short conversation context.
+
+28 December 2026 • Checkpoint 19. Items 25–27, code through 5bbb82b. Clean export passed 320 offline tests, Node dashboard handlers on loopback, CLI examples and all bundled diagnostics. The 24 stale multi-field selections and eight missing selections were eliminated in the 32-case development set. E03 was exercised only with mock replies. No inference, API charges or private sessions. Starlette still warns about the HTTPX test client. Browser layout and live quality remain unmeasured. Next offline action, investigate value-level grounding separately from structural validity. No automatic model promotion.

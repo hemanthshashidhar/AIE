@@ -1,6 +1,6 @@
 # AIE • Adaptive Intelligence Engine
 
-AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.10 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
+AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.11 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
 
 [Tracker](AIE_Tracker.md) · [Roadmap](ROADMAP.md) · [Experiment register](EXPERIMENTS.md)
 
@@ -11,6 +11,7 @@ AIE combines an optional remote language model with local tools, a request budge
 | Launch the dashboard | `bash run.sh` installs dependencies on first use |
 | Estimate the pilot's request ceiling offline | `bash run.sh --check --plan pilot` |
 | Test E02 local coverage | `python3 -S tool_trial.py` |
+| Verify E03 prompt isolation | `python3 -S hint_design.py` |
 | Embed in another Python application | [Python client](#python-client) |
 
 Use a trusted personal computer. The dashboard listens on loopback. Model calls require live mode. Wikipedia lookup is a separate optional network action. Never share keys, private records or run logs.
@@ -162,7 +163,7 @@ To use OpenRouter, choose one of these commands. Enter the key in your terminal 
 
 The first launches the interactive dashboard with an optional raw comparison. The second sends a single development case through four strategies with up to six free requests. It writes redacted records in runs/ and exits. No paid model fallback. Free requests use account quota. Availability and zero-price routing must be verified with your account. Use a dedicated restricted key. If authentication, rate limits or route changes stop the run, check logs before retrying.
 
-By default the first free text model ordered by instruction label and name is used. To specify a route, add --model 'vendor/model:free' --provider 'provider-slug' with valid current IDs. Interactive responses default to 128 output tokens per call. Choose 32–1,024 with `--output-tokens` in live mode or `output_tokens` in the SDK factory. Larger ceilings can consume more quota and increase latency. E01 and E02 remain fixed at 128. A provider-reported length stop triggers a warning and excludes the exchange from chat context. No automatic continuation is attempted. Inputs are sent to the selected remote provider in live mode. Keep private data out of questions. Note excerpts are sent only if enabled. No model text is executed. The comparison checkbox sends the original question even for calculator tasks.
+By default the first free text model ordered by instruction label and name is used. To specify a route, add --model 'vendor/model:free' --provider 'provider-slug' with valid current IDs. Interactive responses default to 128 output tokens per call. Choose 32–1,024 with `--output-tokens` in live mode or `output_tokens` in the SDK factory. Larger ceilings can consume more quota and increase latency. E01, E02 and E03 remain fixed at 128. A provider-reported length stop triggers a warning and excludes the exchange from chat context. No automatic continuation is attempted. Inputs are sent to the selected remote provider in live mode. Keep private data out of questions. Note excerpts are sent only if enabled. No model text is executed. The comparison checkbox sends the original question even for calculator tasks.
 
 The local engine supports exact decimal calculations, one-variable linear equations and ranked passages. It has no general web crawler, arbitrary code execution or automatic training.
 
@@ -247,7 +248,11 @@ Local search requires identifiers such as F4, room 7 or team B to match within a
 
 ## Follow-up questions
 
-Enable **Remember general model exchanges in this tab** in live mode to keep up to eight completed general exchanges in browser memory. The local API accepts these as an explicit list of question and answer pairs under `turns`. The API keeps no conversation state. It selects the last two exchanges first, then older exchanges by shared keywords, up to four complete pairs and 2,400 serialized characters. If the latest exchange cannot fit, AIE asks you to restate it before making a model call.
+Enable **Remember general model exchanges in this tab** in live mode to keep up to eight completed general exchanges in browser memory. The local API accepts these as an explicit list of question and answer pairs under `turns`. The API keeps no conversation state. It reserves matching current fields when requested, then prioritizes recent exchanges and shared keywords, up to four complete pairs and 2,400 serialized characters. If the latest exchange cannot fit, AIE asks you to restate it before making a model call.
+
+Questions like “What are my current venue and launch day?” prioritize the newest user declarations such as `venue: Hall A` and `launch day = Friday`. Use up to three names separated by commas or “and” after current, latest or updated. Historical questions use ordinary selection. The rule does not edit history, interpret arbitrary corrections or remove unrelated mentions.
+
+Failed output checks, truncation and exchanges that cannot fit alone in the context limit prevent automatic retention. The current answer stays visible. Check the warning and restate any essential detail before referring to it. Run `python -S context_eval.py` and `python -S context_updates.py` to reproduce the selection checks.
 
 The model, optional reviewer and raw comparison receive the selected context. That increases prompt tokens and may share information with another provider. No local note, memory search, Wikipedia or CSV result enters the conversation list. Changing profiles, clearing the form, navigating away or switching the option off discards the list. This does not revoke data already sent to a provider. Earlier messages are untrusted and may still influence a model.
 
@@ -255,7 +260,7 @@ For a local UI behavior check run `python dashboard_check.py` with Node 18+ and 
 
 ## Local quantities
 
-Direct calculations use exact decimal operations and fall back to bounded fractions for expressions such as `2/3` and `(1/3)*3`. For a fractional percent, type `.5% of 50`. A rate immediately after division is ambiguous. Type `1 / (2% of 50)` to divide by the percentage result. Run `python3 -S arithmetic_eval.py` for the offline checks.
+Direct calculations use exact decimal operations and fall back to bounded fractions for expressions such as `2/3` and `(1/3)*3`. For a fractional percent, type `.5% of 50` or `(1/2)% of 50`. A rate immediately after division is ambiguous. Type `1 / (2% of 50)` to divide by the percentage result. Bare dates with a four-digit year such as `2026/12/28` can trigger clarification. Prefix the expression with `Calculate` to request arithmetic. Run `python3 -S arithmetic_eval.py` for the offline checks.
 
 Try `bash run.sh --offline --ask 'convert 5 miles to km'`, `median of 4, 9, 10, 20`, `15% off 249.50` or `minutes from 23:50 to 00:12 next day`. Overnight intervals require an explicit next day. Times assume a constant offset. Use plain numbers without thousands separators. List operations accept 2–40 values. Conversion supports common length, mass, duration, volume and temperature units. Nonterminating values are displayed as fractions. Unrecognized requests fall through to the normal controller.
 
@@ -267,13 +272,21 @@ Only on an authorized connected setup with a free endpoint, quota and credential
 
 Recompute the report locally with `python tool_trial.py runs/NAME.json`. Keep the matching private .jsonl journal alongside the manifest. The reader checks the route, job order, frozen cases, local decisions, tokens and zero recorded charges. It cannot authenticate edited files or independently regrade discarded model text. Use the implementation from the run if local decisions have changed. The actual call count includes all twelve baselines. Projected counts describe using the local tool first and sending only fallback questions to the model. Neither projection establishes financial savings.
 
+## E03 writing guidance diagnostic
+
+Run `python3 -S hint_design.py` and `bash run.sh --check --plan hints --request-cap 21` offline. The first verifies the question and prompt fingerprints. The second checks the request budget. Seven multiple-choice questions each receive a raw, standard and task-guided prompt. Each arm gets one independent answer. The benchmark preserves fixed order, settings and prompts and records a choice label or failure category, without saving the model's text.
+
+For a separately authorized measurement only, the live CLI uses `--live --benchmark hints --model MODEL_ID:free --provider PROVIDER --request-cap 21`. This requires 21 remote requests to finish. It stops on a failed request, unconfirmed cost, charge or route mismatch. The reported provider must match the requested identifier ignoring case. An alias can cause a conservative stop. There is no automatic retry.
+
+Use `python3 -S hint_trial.py runs/NAME.json` with its adjacent .jsonl journal or select both in **05 / Same-model experiments**. The reader checks job order, route, settings, usage and journal fingerprint before scoring. The scores compare guided against standard and both against raw. Inspect regressions even when totals tie. A label cannot establish the quality of a free-form answer. These diagnostics cannot authenticate manually edited records.
+
 ## Preview a benchmark
 
-Use `bash run.sh --check --plan pilot --request-cap 30` for an offline preview. It exits with status 1 because a complete pilot may require 36 attempts. Replace pilot with smoke, tools, development or heldout. A preview reads no credentials, sends no requests and cannot check account quota. Use the same optional `--request-cap` on a live benchmark to refuse it before connecting if its worst case exceeds your limit. Caps count model attempts, not currency. Only full option names are accepted. HTTP clients must send actual JSON booleans for sharing, search and comparison options.
+Use `bash run.sh --check --plan pilot --request-cap 30` for an offline preview. It exits with status 1 because a complete pilot may require 36 attempts. Replace pilot with smoke, tools, hints, development or heldout. A preview reads no credentials, sends no requests and cannot check account quota. Use the same optional `--request-cap` on a live benchmark to refuse it before connecting if its worst case exceeds your limit. Caps count model attempts, not currency. Only full option names are accepted. HTTP clients must send actual JSON booleans for sharing, search and comparison options.
 
 For an interrupted or unusual run, `python -S ledger.py runs/NAME.jsonl` reads the journal offline. It reports known cost and tokens separately from totals. A missing value or an outstanding request leaves the corresponding total null. The journal CLI and `--audit` exit with 0 for a complete free log, 1 for unresolved, failed, charged or incomplete usage and 2 for unreadable or malformed input. A successful log cannot establish whether the planned benchmark finished. Reconcile the matching manifest before interpreting scores.
 
-To view the E02 comparison in the local dashboard, open **05 / Same-model tool comparison** and select the original .json and .jsonl files together. The manifest records a SHA-256 fingerprint of the journal. Both CLI and dashboard reject mismatched logs, even if their totals agree. Older E02 files without a fingerprint require their original reader at revision 837675c. The fingerprint detects accidental mismatches. It does not establish authenticity. The dashboard passes the selected contents to the local server for in-memory analysis and does not accept filesystem paths.
+To view the E02 comparison in the local dashboard, open **05 / Same-model experiments** and select the original .json and .jsonl files together. The manifest records a SHA-256 fingerprint of the journal. Both CLI and dashboard reject mismatched logs, even if their totals agree. Older E02 files without a fingerprint require their original reader at revision 837675c. The fingerprint detects accidental mismatches. It does not establish authenticity. The dashboard passes the selected contents to the local server for in-memory analysis and does not accept filesystem paths.
 
 ## Math word problems
 
@@ -309,6 +322,6 @@ Open **Reference notes** and select one local UTF-8 .txt or .md file of up to 40
 
 For a single `--live --ask` question, the CLI waits until a model is needed before opening an OpenRouter connection or requesting credentials. A local calculation can finish independently. Explicit comparison may still require a remote baseline. Model and journal notices use standard error so the answer on standard output remains JSON. Use `--offline` to prohibit network features and skip package installation entirely.
 
-Within opt-in follow-ups, an explicit question like “What is my current venue?” gives priority to the newest user line of the form `venue: value` or `venue = value` and omits earlier declarations of that field from that request. Asking about previous values uses ordinary context selection. This narrow rule does not erase stored history or interpret corrections in arbitrary prose. Use Clear to forget the conversation.
+
 
 **Undo last exchange** removes the newest remembered question and answer from future context. Local calculations never enter that history. Undo does not resend the question, reverse a request or delete earlier provider records. In Python, `client.undo()` returns the removed question or None when there is no remembered exchange.
