@@ -8,6 +8,19 @@ OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,31}")
 
 
+def expand_rates(expr):
+    """Expand a literal rate only when it starts a term, never a divisor."""
+    expr = expr.replace("×", "*").replace("÷", "/")
+    def rate(match):
+        prior = expr[:match.start()].rstrip("+- \t")
+        # A binary plus or minus starts a term, a unary one after / does not.
+        prefix = expr[:match.start()].rstrip()
+        if prior.endswith("/") or (prefix and prefix[-1] not in "(*+-"):
+            raise ValueError("Ambiguous percentage. Use a decimal rate or explicit parentheses.")
+        return "(" + match[1] + "/100)*"
+    return re.sub(r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)\s*%\s+of\s+", rate, expr, flags=re.I)
+
+
 def _read(text):
     parts = [line.strip() for line in re.split(r"[;\n]", text) if line.strip()]
     if len(parts) > 12:
@@ -18,8 +31,9 @@ def _read(text):
         name = name.strip()
         if not sep or not NAME.fullmatch(name) or name in steps:
             raise ValueError("Use each variable name once, for example total = price * quantity.")
-        expr = expr.strip().replace("×","*").replace("÷","/")
-        expr = re.sub(r"(\d+(?:\.\d+)?)\s*%\s+of\s+", r"(\1/100)*",expr,flags=re.I)
+        if len(expr.strip()) > 160:
+            raise ValueError("Simplify this expression.")
+        expr = expand_rates(expr.strip())
         if not re.fullmatch(r"[A-Za-z0-9_.+*/() -]{1,160}",expr):
             raise ValueError("Invalid expression. Use only numbers, names and + - * /.")
         try:

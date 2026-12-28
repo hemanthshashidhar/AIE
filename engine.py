@@ -10,7 +10,7 @@ from conversation import select_context
 from algebra import equation
 from quantities import quantity
 from math_tool import operands, request_plan
-from calculations import calculate_plan
+from calculations import calculate_plan, expand_rates
 from review import deliberate
 from policy import infer, constrained
 from orchestration import planned, strategy
@@ -26,12 +26,23 @@ OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
        ast.Div: operator.truediv}
 
 
-def calculate(text):
-    """Closed arithmetic grammar. Never evaluate Python source."""
+def _expression(text):
     expr = text.strip().rstrip("?").lower()
     expr = re.sub(r"^(?:what is|calculate|compute|solve)\s+", "", expr)
-    expr = re.sub(r"(\d+(?:\.\d+)?)\s*%\s+of\s+", r"(\1/100)*", expr)
-    expr = expr.replace("×", "*").replace("÷", "/").strip()
+    if len(expr) > 150 or not re.fullmatch(r"(?:[0-9.()+*/×÷% -]|of)+", expr):
+        return ""
+    return expand_rates(expr).strip()
+
+
+def calculate(text):
+    """Decimal-only compatibility interface."""
+    try:
+        return _decimal(_expression(text))
+    except ValueError:
+        return None
+
+
+def _decimal(expr):
     if not re.fullmatch(r"[0-9.()+*/ -]{1,150}", expr):
         return None
 
@@ -129,7 +140,18 @@ def _solve(question, notes, session, compare, share, facts, web, review,
         if clarification:
             return local_result("Clarify", clarification, "Missing source or comparison items",
                                 trace=["Missing input", "Clarify"])
-    exact = calculate(question)
+    rational = False
+    try:
+        expr = _expression(question)
+    except ValueError as exc:
+        return local_result("Clarify", str(exc), "No numeric answer returned.")
+    exact = _decimal(expr)
+    if exact is None and "/" in expr and re.fullmatch(r"[0-9.()+*/ -]{1,150}", expr):
+        try:
+            exact = calculate_plan("answer = " + expr)[0]["value"]
+            rational = True
+        except ValueError as exc:
+            return local_result("Clarify", str(exc), "No numeric answer returned.")
     linear = equation(question) if exact is None else None
     measured = quantity(question) if exact is None and linear is None else None
     computed = exact is not None or linear is not None or measured is not None
@@ -210,7 +232,8 @@ def _solve(question, notes, session, compare, share, facts, web, review,
             trace.append("Skipped comparison to preserve answer budget")
     path, signals = strategy(question, remaining(), mode)
     if exact is not None:
-        result.update(answer=exact, route="Calculator", check="Computed with exact decimal operations")
+        result.update(answer=exact, route="Calculator", check=(
+            "Computed with exact fractions." if rational else "Computed with exact decimal operations"))
     elif linear is not None:
         result.update(answer=linear[0], route="Linear solver", check=linear[1])
     elif measured:
