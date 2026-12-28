@@ -6,7 +6,7 @@ from contextlib import nullcontext
 from evidence import conflict, directive, extract_fields
 from intent import missing_input, summary_requested
 from excerpts import highlights
-from conversation import select_context
+from conversation import fits_exchange, select_context
 from comparison import compare_answers
 from algebra import equation
 from quantities import quantity
@@ -331,6 +331,15 @@ def _solve(question, notes, session, compare, share, facts, web, review,
         warning += "Output limit reached for " + ", ".join(cut_short) + ". Check for incomplete text. "
         # Avoid carrying potentially incomplete context into later answers.
         result["context_eligible"] = False
+    if result["context_eligible"]:
+        reason = None
+        if result.get("format_valid") is False:
+            reason = "failed output checks"
+        elif not fits_exchange(question, result["answer"]):
+            reason = "empty or too large for a follow-up"
+        if reason:
+            result["context_eligible"] = False
+            warning += f"Excluded from follow-up context ({reason}). "
     result["check"] = warning + result["check"]
     if result["raw"] is not None:
         result["comparison"] = compare_answers(result, contract or function)

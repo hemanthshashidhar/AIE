@@ -7,6 +7,14 @@ MAX_TURNS = 8
 MAX_CONTEXT = 2400
 
 
+def fits_exchange(question, answer):
+    """An exchange must be usable on its own as the next turn's latest pair."""
+    if not all(isinstance(v, str) and v.strip() and len(v) <= 4000 for v in (question, answer)):
+        return False
+    body = json.dumps([{"question": question, "answer": answer}], ensure_ascii=False)
+    return len(body) <= MAX_CONTEXT
+
+
 def _current_field(question):
     request = " ".join(question.casefold().split()).rstrip("?.!")
     match = re.fullmatch(r"(?:(?:what is|what's|show|give me|tell me) )?(?:(?:my|the) )?"

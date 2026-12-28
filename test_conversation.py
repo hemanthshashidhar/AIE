@@ -62,3 +62,41 @@ class Conversation(unittest.TestCase):
                 self.assertEqual(client.post("/ask",json=payload).json()["context_positions"], [])
                 self.assertNotIn("PRIVATE", s.ask.call_args.args[0])
             self.assertEqual(client.post("/ask",json=dict(q,turns=q["turns"]*9)).status_code,422)
+
+    def test_unusable_reply_cannot_break_future_turns(self):
+        from aie_sdk import Client
+        for reply in ("x"*4100, "x"*2600, "\n"*1300+"x", "  "):
+            s = session("first", reply, "ok")
+            client = Client(session=s, remember=True)
+            client.ask("First question")
+            result = client.ask("Large reply", max_calls=1)
+            self.assertEqual(result["answer"], reply)
+            self.assertFalse(result["context_eligible"])
+            self.assertIn("Excluded", result["check"])
+            self.assertEqual(client.turns, 1)
+            self.assertEqual(client.ask("Next question")["answer"], "ok")
+            self.assertNotIn("Large reply", s.ask.call_args.args[0])
+            self.assertIn("First question", s.ask.call_args.args[0])
+
+    def test_retention_after_output_checks(self):
+        from aie_sdk import Client
+        s = session("bad", "bad", "draft", '{"key":"good"}', "ok")
+        client = Client(session=s, remember=True)
+        r = client.ask("Return JSON.")
+        self.assertFalse(r["context_eligible"])
+        self.assertEqual(client.turns, 0)
+        r = client.ask("Return JSON with key key.")
+        self.assertTrue(r["context_eligible"])
+        self.assertEqual(client.turns, 1)
+        client.ask("continue")
+        self.assertNotIn("bad", s.ask.call_args.args[0])
+        self.assertIn("good", s.ask.call_args.args[0])
+
+    def test_limit_is_serialized_unicode_length(self):
+        from conversation import MAX_CONTEXT, fits_exchange
+        import json
+        item = dict(question="test", answer="")
+        count = MAX_CONTEXT - len(json.dumps([item], ensure_ascii=False))
+        self.assertTrue(fits_exchange("test", "🚌"*count))
+        self.assertFalse(fits_exchange("test", "🚌"*(count+1)))
+        self.assertFalse(fits_exchange("test", '"' * count))
