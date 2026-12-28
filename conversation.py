@@ -15,11 +15,19 @@ def fits_exchange(question, answer):
     return len(body) <= MAX_CONTEXT
 
 
-def _current_field(question):
+def _current_fields(question, known):
     request = " ".join(question.casefold().split()).rstrip("?.!")
-    match = re.fullmatch(r"(?:(?:what is|what's|show|give me|tell me) )?(?:(?:my|the) )?"
-                         r"(?:current|latest|updated) ([\w -]{1,60})", request)
-    return match[1] if match else None
+    match = re.fullmatch(r"(?:(?:what is|what are|what's|show|give me|tell me|list) )?(?:(?:my|the) )?"
+                         r"(?:current|latest|updated) ([\w ,\-]{1,200})", request)
+    if not match:
+        return set()
+    names = match[1]
+    if names in known:
+        return {names}  # a literal field such as "time and date"
+    parts = re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", names)
+    if not 2 <= len(parts) <= 3 or any(not k or len(k) > 60 for k in parts):
+        return set()
+    return set(parts).intersection(known)
 
 
 def _declaration(text):
@@ -34,23 +42,25 @@ def select_context(question, turns):
     if not isinstance(turns, (list, tuple)) or len(turns) > MAX_TURNS:
         raise ValueError("Invalid conversation window")
     query = set(terms(question))
-    ranked, declarations = [], []
-    field = _current_field(question)
+    ranked, declarations = [], {}
     for i, turn in enumerate(turns):
         if (not isinstance(turn, dict) or set(turn) != {"question", "answer"}
                 or any(not isinstance(v, str) or not v.strip() or len(v) > 4000
                        for v in turn.values())):
             raise ValueError("Invalid exchange")
-        if field and _declaration(turn["question"]) == field:
-            declarations.append(i)
+        field = _declaration(turn["question"])
+        if field:
+            declarations.setdefault(field, []).append(i)
         matches = len(query.intersection(terms(turn["question"] + " " + turn["answer"])))
         if i >= len(turns) - 2 or matches:
             ranked.append((i >= len(turns) - 2, matches if i < len(turns)-2 else 0, i))
     # Only explicit user declarations for the requested current field supersede
     # one another. The original history remains available for historical questions.
-    selected = declarations[-1:]
+    fields = _current_fields(question, declarations)
+    selected = sorted(declarations[k][-1] for k in fields)
+    reserved = {i for k in fields for i in declarations[k]}
     for _, _, i in sorted(ranked, reverse=True):
-        if i in declarations:
+        if i in reserved:
             continue
         trial = sorted(selected + [i])
         payload = json.dumps([turns[j] for j in trial], ensure_ascii=False)

@@ -45,3 +45,34 @@ class ContextSelection(TestCase):
     def test_different_fields_remain(self):
         turns = exchanges("room: A","classroom: B")
         self.assertEqual(select_context("current room?",turns)[1],[0,1])
+
+    def test_current_sets_and_history(self):
+        from context_updates import evaluate as updates
+        report = updates()
+        self.assertEqual(sum(group["correct"] for group in report.values()), 32)
+        self.assertEqual(sum(group["stale"] for group in report.values()), 0)
+
+    def test_compound_field_takes_precedence(self):
+        turns = exchanges("time and date: old", "time: noon", "date: today",
+                          "time and date: new")
+        self.assertEqual(select_context("Latest time and date?", turns)[1], [1,2,3])
+
+    def test_missing_second_field_cannot_revive_an_old_value(self):
+        turns = exchanges("city: old", "city: new")
+        self.assertEqual(select_context("List my current city and language.", turns)[1], [1])
+
+    def test_combined_budget_fails_closed(self):
+        turns = exchanges("city: old", "city: "+"c"*1300, "person: "+"a"*1300)
+        self.assertEqual(select_context("Latest city and person?", turns), ("", []))
+
+    def test_selected_history_shared_by_both_arms(self):
+        from engine import solve
+        from test_policy import session
+        turns = exchanges("city: OLD_A", "day: OLD_B", "day: NEW_B", "city: NEW_A")
+        s = session("first", "second")
+        result = solve("What are my current city and day?", turns=turns, session=s, compare=True)
+        self.assertEqual(result["context_positions"], [2,3])
+        for call in s.ask.call_args_list:
+            self.assertNotIn("OLD_", call.args[0])
+            self.assertIn("NEW_A", call.args[0])
+            self.assertIn("NEW_B", call.args[0])
