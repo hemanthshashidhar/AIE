@@ -1,0 +1,9 @@
+[
+  ["H01", "debug", "Debug a loop that visits indexes 0 through n inclusive on a list of length n. Which change removes the extra access and keeps every valid index? A. Start at 1. B. Stop before n. C. End at n+1.", "B"],
+  ["H02", "compare", "Compare plans under a hard ceiling of 18 coins for 6 users. Choose the feasible plan with most storage. A. Flat 18 coins, 40 GB. B. 4 coins per user, 80 GB. C. Flat 15 coins, 30 GB.", "A"],
+  ["H03", "rewrite", "Rewrite by choosing the version preserving the original claim: 'Up to 17 permits may be issued on Friday.' A. At least 17 permits will be issued Friday. B. Exactly 17 permits are guaranteed Friday. C. Friday could see as many as 17 permits issued.", "C"],
+  ["H04", "summary", "Summarize this note by selecting the supported statement. Note: a January draft names Oak Hall. The final venue is pending. A. Oak Hall is confirmed. B. The venue remains undecided. C. The event is cancelled.", "B"],
+  ["H05", "planning", "Plan three tasks. Paint must follow sanding. Inspect must immediately precede paint. Pick a valid order. A. Inspect, sand, paint. B. Paint, inspect, sand. C. Sand, inspect, paint.", "C"],
+  ["H06", "explain", "Explain a first-in first-out queue to a beginner by selecting the matching analogy. A. People served in order of arrival. B. Removing the top plate from a stack. C. Drawing names from a hat.", "A"],
+  ["H07", "research", "Verify the claim that every trial succeeded, using only this evidence: ten trials started, seven reported success, three have no published outcome. A. Supported. B. Refuted. C. Insufficient information.", "C"]
+]

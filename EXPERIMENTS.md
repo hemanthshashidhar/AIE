@@ -106,3 +106,13 @@ At 0b54d1b the selector showed the full passage for 17 clipped or qualified exam
 ## Multi-field context • 28 December 2026
 
 With 2d2dc0e, run `python -S context_updates.py`. This extends the earlier 40-case diagnostic with 32 new examples. A success requires every needed index, no superseded index, chronological order, at most four exchanges and a serialized length at most 2,400 characters. All eight historical controls passed. Each of the 24 current-value questions retained an obsolete declaration, and all eight three-field questions also missed a needed value. Measure selection only. Preserve the original 40 checks and keep historical comparisons intact.
+
+## E03 v1 • Task guidance ablation • precommitment 28 December 2026
+
+Question: can a short task hint help a fixed model select a supported answer without another model call? Use seven public, author-written three-way choices, one per writing profile. This is a development diagnostic for constrained decisions only. It cannot assess prose quality, broad reasoning gains or significance. Keep the questions, answer labels, instructions and order versioned. Do not tune to these seven answers. Verify both digests with `python -S hint_design.py`.
+
+Use a fresh pinned free model and provider, temperature zero and 128 output tokens. Exactly one independent request per arm per case, 21 total. Raw gets the original question, standard adds the interactive prefix, guided adds the task hint to standard. Capture direct-mode prompts without memory, tools, review or repair. All six arm permutations appear once across the first six cases, followed by one seeded repeat. No answers enter generation.
+
+Score only the single correct uppercase letter after trimming outer whitespace. Truncation and invalid labels fail. Report correct counts, wins, losses, ties, format failures, truncations, total tokens, median and maximum provider time. Primary comparison is guided against standard. Also report both against raw. No winner declaration or automatic policy change from seven cases. Missing attempts, journal mismatch, nonzero or unknown billing, changed route or settings invalidate the entire score.
+
+Offline input lengths were 1,770 raw, 2,267 standard and 3,463 guided characters across the seven cases. Character counts are independent of model tokenization. This records prompt overhead only.
