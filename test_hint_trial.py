@@ -111,3 +111,19 @@ class GuidanceTrial(unittest.TestCase):
         path.write_text('{"mode":"observed",' + path.read_text()[1:])
         with self.assertRaises(ValueError):
             read_report(path)
+
+    def test_local_dashboard_endpoint(self):
+        from fastapi.testclient import TestClient
+        import re
+        from start import app_for
+        path = run_hints(self.session)
+        payload = dict(manifest=path.read_text(), journal=self.session.path.read_bytes().decode())
+        with TestClient(app_for()) as client:
+            self.assertEqual(client.post("/hint-report", json=payload).status_code, 403)
+            client.headers["x-aie"] = re.search('"X-AIE":"([^"]+)"', client.get("/").text)[1]
+            self.assertEqual(client.post("/hint-report", json=payload).json(), read_report(path))
+            for bad in (dict(manifest="PRIVATE"), dict(journal="PRIVATE"),
+                        dict(manifest=None), dict(manifest="a"*200001), dict(journal="a"*400001)):
+                res = client.post("/hint-report", json=dict(payload, **bad))
+                self.assertEqual(res.status_code, 400)
+                self.assertNotIn("PRIVATE", res.text)

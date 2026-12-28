@@ -14,6 +14,7 @@ import uvicorn
 from gateway import Session
 from start import app_for
 from tool_trial import run_trial
+from hint_trial import run_hints
 
 
 class Fixture:
@@ -56,7 +57,10 @@ def main():
             with httpx.Client(transport=httpx.MockTransport(respond)) as http:
                 session = Session(http, "fixture", "demo/a:free", tmp, provider="fixture", interval=0)
                 manifest = run_trial(session)
-                pair = json.dumps([manifest.read_text(), session.path.read_bytes().decode("utf8")])
+                hints = Session(http, "fixture", "demo/a:free", tmp, limit=21, provider="fixture", interval=0)
+                hint_path = run_hints(hints)
+                pair = json.dumps([manifest.read_text(), session.path.read_bytes().decode("utf8"),
+                                   hint_path.read_text(), hints.path.read_bytes().decode("utf8")])
             subprocess.run(["node", str(Path(__file__).with_name("dashboard_check.cjs")), origin],
                            check=True, timeout=30, input=pair, text=True)
             assert "lighthouse" in fixture.prompts[1]

@@ -96,11 +96,11 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 <pre aria-live="polite" id="routeOutput"></pre>
 <p>Each prediction excludes that question across all models. Similar wording can inflate scores. Times reflect recorded model work only.</p>
 </details></section>
-<section id="pairs"><details><summary>05 / Same-model tool comparison</summary>
-<p>Choose both E02 files from the same run, the .json summary and the .jsonl request journal. Never select credentials. AIE checks them locally.</p>
-<input type="file" multiple id="pairFiles" accept=".json,.jsonl" aria-label="E02 manifest and journal">
+<section id="pairs"><details><summary>05 / Same-model experiments</summary>
+<p>Choose both files from one E02 tools or E03 writing guidance run, the .json summary and the .jsonl request journal. Never select credentials. AIE checks them locally.</p>
+<input type="file" multiple id="pairFiles" accept=".json,.jsonl" aria-label="E02 or E03 manifest and journal">
 <pre id="pairStats" aria-live="polite"></pre>
-<p>Every question uses a baseline call during measurement. Tool-first calls and tokens are projections. The twelve questions target specific tools and cannot predict general quality.</p>
+<p>E02 projects tool-first calls and tokens. E03 compares three prompts on seven multiple-choice questions. Neither measures general model quality.</p>
 </details></section>
 <small>Adaptive Intelligence Engine · Local research build</small></main>
 <script>
@@ -359,16 +359,30 @@ $("pairFiles").onchange=async()=>{
  input.disabled=true;
  try{
   const data=files.find(f=>f.name.endsWith(".json")),log=files.find(f=>f.name.endsWith(".jsonl"));
-  if(files.length!==2||!data||!log||data.size>200000||log.size>200000)
-   throw Error("Choose one E02 .json and one .jsonl file under 200 KB each.");
-  const manifest=JSON.parse(await data.text()),journal=await log.text();
-  if(manifest?.split!=="tools-v1"||!Array.isArray(manifest.rows)||!manifest.journal_sha256||
+  if(files.length!==2||!data||!log||data.size>200000||log.size>400000)
+   throw Error("Choose a .json file up to 200 KB and a .jsonl file up to 400 KB.");
+  const text=await data.text(),manifest=JSON.parse(text),journal=await log.text();
+  const hints=manifest?.split==="hints-v1";
+  if((!hints&&manifest?.split!=="tools-v1")||!Array.isArray(manifest.rows)||!manifest.journal_sha256||
      !journal.trim().split("\n").every(line=>Number.isInteger(JSON.parse(line)?.attempt)))
-   throw Error("Choose E02 files with a journal fingerprint.");
-  const res=await fetch("/tool-report",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},
-   body:JSON.stringify({manifest,journal})});
+   throw Error("Choose E02 or E03 files with a journal fingerprint.");
+  const res=await fetch(hints?"/hint-report":"/tool-report",{method:"POST",headers:{"Content-Type":"application/json","X-AIE":"SESSION_TOKEN"},
+   body:JSON.stringify({manifest:hints?text:manifest,journal})});
   if(!res.ok)throw Error("Cannot verify the pair. Check the journal and the version used for this experiment.");
   const r=await res.json(),m=r.overall;
+  if(hints){
+    const labels={guided_vs_standard:"Guided vs standard",guided_vs_raw:"Guided vs raw",standard_vs_raw:"Standard vs raw"};
+    out.textContent=[
+     r.mode==="synthetic"?"SIMULATION · No measured model performance":"Recorded development diagnostic",
+     "E03 · "+r.model+" · "+r.provider,
+     "Recorded · "+r.actual.calls+" calls · "+r.actual.tokens+" tokens",
+     ...Object.entries(r.arms).map(([arm,s])=>arm+" · "+s.correct+"/"+s.total+" correct · "+s.tokens+
+       " tokens · "+s.invalid+" invalid · "+s.truncated+" truncated · median "+s.median_seconds.toFixed(2)+" s"),
+     ...Object.entries(r.paired).map(([name,s])=>labels[name]+" · "+s.wins.length+" wins · "+s.losses.length+
+       " losses · "+s.ties+" ties"+(s.losses.length?" · review "+s.losses.join(", "):""))
+    ].join("\n");
+    return;
+  }
   out.textContent=[
     r.mode==="synthetic"?"SIMULATION · No measured model performance":"Recorded development diagnostic",
     r.model+" · "+r.provider,

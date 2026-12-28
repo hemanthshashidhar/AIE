@@ -109,16 +109,21 @@ def _unique(pairs):
     return data
 
 
+def report_files(data, journal):
+    """Parse original bytes so duplicate fields survive browser transport."""
+    if not isinstance(data, bytes) or len(data) > 200000:
+        raise ValueError("Invalid E03 manifest size")
+    return report(json.loads(data, object_pairs_hook=_unique), journal)
+
+
 def read_report(path):
     if path.suffix != ".json":
         raise ValueError("Choose an E03 manifest")
     with path.open("rb") as f:
         data = f.read(200001)
-    if len(data) > 200000:
-        raise ValueError("Oversized E03 manifest")
     with path.with_suffix(".jsonl").open("rb") as f:
         journal = f.read(400001)
-    return report(json.loads(data, object_pairs_hook=_unique), journal)
+    return report_files(data, journal)
 
 
 if __name__ == "__main__":

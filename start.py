@@ -146,6 +146,20 @@ def app_for(session=None, memory_path="private/notes.sqlite"):
         except (ValueError, KeyError, TypeError, ArithmeticError, RecursionError):
             raise HTTPException(400, "Expected matching completed E02 files.") from None
 
+    @app.post("/hint-report")
+    def report_hints(payload: dict, request: Request):
+        if request.headers.get("x-aie") != token:
+            raise HTTPException(403, "Open the local AIE dashboard.")
+        from hint_trial import report_files
+        try:
+            data, log = payload["manifest"], payload["journal"]
+            if (not isinstance(data, str) or len(data) > 200000
+                    or not isinstance(log, str) or len(log) > 400000):
+                raise ValueError("Invalid E03 files")
+            return report_files(data.encode("utf8"), log.encode("utf8"))
+        except (ValueError, KeyError, TypeError, ArithmeticError, RecursionError):
+            raise HTTPException(400, "Expected matching completed E03 files.") from None
+
     @app.post("/routing")
     def routing(payload: dict, request: Request):
         if request.headers.get("x-aie") != token:

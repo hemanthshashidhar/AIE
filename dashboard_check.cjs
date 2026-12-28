@@ -19,7 +19,7 @@ async function main() {
   const window = {addEventListener: (event, fn) => {handlers[event]=fn}};
   let last, payload;
   const request = async (path, options) => {
-    assert.ok(["/ask","/tool-report"].includes(path));
+    assert.ok(["/ask","/tool-report","/hint-report"].includes(path));
     payload = JSON.parse(options.body);
     const response = await fetch(origin + path, options);
     last = await response.json();
@@ -127,7 +127,7 @@ async function main() {
   assert.deepEqual(Object.keys(payload).sort(),["document","question"]);
   el("docFile").files=[];
   el("removeDoc").onclick();
-  const [manifest, journal]=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
+  const [manifest, journal, hints, hintLog]=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
   el("pairFiles").files=[{name:"a.json",size:manifest.length,text:async()=>manifest},
                         {name:"a.jsonl",size:journal.length,text:async()=>journal}];
   await el("pairFiles").onchange();
@@ -135,6 +135,16 @@ async function main() {
   assert.match(el("pairStats").textContent,/Recorded · 12 calls · 36 tokens/);
   assert.match(el("pairStats").textContent,/Projected tool-first · 4 calls · 12 tokens/);
   el("pairFiles").files[1].text=async()=>journal+" ";
+  await el("pairFiles").onchange();
+  assert.match(el("pairStats").textContent,/Cannot verify/);
+  el("pairFiles").files=[{name:"b.jsonl",size:hintLog.length,text:async()=>hintLog},
+                        {name:"b.json",size:hints.length,text:async()=>hints}];
+  await el("pairFiles").onchange();
+  assert.match(el("pairStats").textContent,/SIMULATION/);
+  assert.match(el("pairStats").textContent,/Recorded · 21 calls · 63 tokens/);
+  assert.match(el("pairStats").textContent,/Guided vs standard · 0 wins · 0 losses · 7 ties/);
+  assert.match(el("pairStats").textContent,/guided · 0\/7 correct/);
+  el("pairFiles").files[1].text=async()=>'{"mode":"observed",'+hints.slice(1);
   await el("pairFiles").onchange();
   assert.match(el("pairStats").textContent,/Cannot verify/);
   handlers.pagehide();
