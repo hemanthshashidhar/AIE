@@ -102,3 +102,7 @@ Run `python -S arithmetic_eval.py`. Against 6d9dd0e, seed 28 generated 25 inputs
 1398337 and 87c5553 introduce optional writing hints. Fixture checks isolated a hint on the same direct request, holding call count at one. Joint planner and reviewer tests verified which prompts changed. 59b4b60 and c8112f3 add a per-pair diagnostic that reports both directions of structure change, exact numeric agreement and ungraded cases. Numeric agreement uses the local result as a reference and structure checks reuse the runtime validator. Neither provides independent evidence of improved model quality. No real provider requests were made.
 
 At 0b54d1b the selector showed the full passage for 17 clipped or qualified examples in a single mock selection per case. Seven complete spans remained usable and four subword selections fell back to retrieval. These examples target omissions such as a lost minus sign or decimal component. The rules cannot ensure entailment.
+
+## Multi-field context • 28 December 2026
+
+With 2d2dc0e, run `python -S context_updates.py`. This extends the earlier 40-case diagnostic with 32 new examples. A success requires every needed index, no superseded index, chronological order, at most four exchanges and a serialized length at most 2,400 characters. All eight historical controls passed. Each of the 24 current-value questions retained an obsolete declaration, and all eight three-field questions also missed a needed value. Measure selection only. Preserve the original 40 checks and keep historical comparisons intact.
