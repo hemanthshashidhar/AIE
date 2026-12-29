@@ -30,7 +30,7 @@ def main():
                 parser.error("Use a regular CSV file without profile recall.")
             with args.csv.open(encoding="utf8", newline="") as f:
                 table = f.read(400001)
-        facts = Memory("private/notes.sqlite").edit(args.recall) if args.recall else {}
+        facts = Memory("private/notes.sqlite").edit(args.recall) if args.recall else None
         print(json.dumps(solve(question, notes, facts=facts, table=table), ensure_ascii=False, indent=2))
     except (OSError, ValueError):
         parser.error("Check the question, profile and local UTF-8 notes file.")

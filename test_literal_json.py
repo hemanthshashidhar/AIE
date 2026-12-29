@@ -68,3 +68,14 @@ class Routing(unittest.TestCase):
         for group, stats in report.items():
             label = "exact" if group in {"record","strings","integers"} else "abstained"
             self.assertEqual(stats, {label:40}, group)
+
+    def test_offline_entry_point(self):
+        from pathlib import Path
+        import subprocess
+        import sys
+        cli = Path(__file__).with_name("offline.py")
+        raw = subprocess.check_output([sys.executable, "-S", str(cli), "--ask", self.q], text=True)
+        result = json.loads(raw)
+        self.assertEqual(result["route"], "Literal JSON")
+        self.assertEqual(result["calls"], 0)
+        self.assertEqual(json.loads(result["answer"]), {"color":"red", "amount":12})
