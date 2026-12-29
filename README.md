@@ -1,6 +1,6 @@
 # AIE • Adaptive Intelligence Engine
 
-AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.11 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
+AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.12 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
 
 [Tracker](AIE_Tracker.md) · [Roadmap](ROADMAP.md) · [Experiment register](EXPERIMENTS.md)
 
@@ -305,6 +305,26 @@ When local notes contain different values for a named field, ask directly, such 
 ## Structured JSON responses
 
 Try “Return JSON with exactly these keys: city and country.” or “Return a JSON array of exactly 3 integers.” The array checker supports strings, numbers, integers, booleans, objects and arrays. The full array length and outer element types are checked. Inner object fields are outside this check. Plain required keys allow extras unless the request says only or exactly. A single enclosing Markdown fence is removed locally only when its entire contents pass the detected checks. Surrounding prose, duplicate fields and wrong types still fail. Inspect the response's format_valid flag before parsing. A passing check verifies structure only.
+
+## Copy explicit values to JSON
+
+Try **Copy values to JSON** or run either example offline.
+
+    bash run.sh --offline --ask 'City is Mysuru. Ticket is "007". Count is 2. Return JSON with only keys city, ticket and count.'
+    bash run.sh --offline --ask 'In order, use 9 followed by 2. Return a JSON array of 2 integers.'
+
+The Literal JSON route copies 1–12 simple declarations or ordered values. Object keys must exactly cover the declarations, ignoring case. Use bare integers of up to 15 digits or single words. Quote multiword strings, keywords and identifiers such as "007". Typed arrays support strings or integers. Input must fit the supported grammar. Extra operations, ambiguity, attached sources, profile lookup, web lookup and math mode bypass this shortcut. Other routes may use a model in live mode. Check the route before relying on the result.
+
+The copy itself uses zero model calls. Explicit raw comparison can still send the question to a provider. The comparison checks key sets, types, array order and values and reports differing field names or zero-based positions. It checks correspondence to the supplied values only.
+
+## Verify a JSON record against notes
+
+Choose **Verify a JSON record** to load a fictional example. Alternatively enter `verify JSON: {"ticket":"7","city":"Mysuru"}` and paste these reference notes.
+
+    Ticket: 007
+    City: Mysuru
+
+The result copies the note values, marks ticket as corrected and links the two source lines. `record_matches` describes the submitted record. `changed_fields` lists replacements. The verifier checks only submitted fields and cannot establish whether the original notes are true or complete. Use 1–12 distinct keys with simple spacing, no commas and string values. Missing or conflicting eligible values block the whole result. The command runs locally even when sharing, comparison or web search is selected. CSV attachments take precedence. Use offline mode for private records to avoid accidental transmission if the command is mistyped.
 
 ## Extract a JSON record from notes
 

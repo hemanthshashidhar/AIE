@@ -122,3 +122,13 @@ Offline input lengths were 1,770 raw, 2,267 standard and 3,463 guided characters
 28 December 2026 • E03 design 760f9bc, runner 851d5f0, admission f663cf9 and viewer b10ee40. One scripted 21-request simulation assigned token counts 1 through 21 for a total of 231. Every arm passed six of seven by construction. Guided gained H02 and lost H01 against standard, with five ties. A separate simulation stopped on the third attempt and returned no score. A cap of 20 stopped before transport creation. These are checks of the software only. No model was evaluated. The case and prompt digests still match after 5bbb82b.
 
 28 December 2026 • Additional arithmetic checks at 5bbb82b. Bare calendar-like inputs such as 2025/10/31 previously produced a fraction. Four date controls now clarify locally, explicit division remains available, and a parenthesized half percent of 50 gives 0.25. The six-family regression set remains unchanged.
+
+## Literal JSON and note verification • 29 December 2026
+
+Before implementation, fb42ade produced 450 exact results in 600 scripted replays. The other 150 were split evenly between invalid outputs and wrong values accepted by the structural checker. The generator draws 75 source examples with replacement and eight scripted reply patterns per example. This seed has 73 distinct requests. These are repeated software tests, not independent observations.
+
+Run `python -S structure_eval.py`. At 01c1494 the original format-only arm calls the same constrained policy directly, reproducing 450 exact outputs, 900 simulated calls and 75 accepted wrong values. The additional literal_route arm uses the full controller. It copied all 600 outputs exactly with no inference, gaining 150 and losing zero relative to the structural arm. The rule was designed with these templates visible. It bypasses generation on matching requests, so this does not measure model accuracy.
+
+Run `python -S literal_eval.py`. At 6568943, seed 2912, 120/120 generated records and arrays matched, and the projection declined all 200 controls with conflicts, ambiguous identifiers, missing fields or transformations. These are developer-written checks. Declining the shortcut leaves the normal controller available. An offline CLI integration failure from an empty recall profile was fixed in 3afe599.
+
+At 63afcbf and edaa541 the note checker identified all injected field changes and restored the submitted keys from note lines in 100 seeded trials. Conflicting, absent, invalid and excluded fields returned no partial result. The local dashboard exercised both correction and conflict paths with sharing, comparison and lookup enabled. No live provider calls, measured savings or general fact-checking claim.
