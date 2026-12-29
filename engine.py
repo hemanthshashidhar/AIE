@@ -18,6 +18,7 @@ from policy import infer, constrained
 from orchestration import planned, strategy
 from python_check import detect
 from prompting import guidance
+from literal_json import project
 from knowledge import local, research, select_span
 import operator
 import re
@@ -186,6 +187,10 @@ def _solve(question, notes, session, compare, share, facts, web, review,
     linear = equation(question) if exact is None else None
     measured = quantity(question) if exact is None and linear is None else None
     computed = exact is not None or linear is not None or measured is not None
+    copied = None
+    if not computed and not notes.strip() and not web and facts is None and mode != "math":
+        copied = project(question)
+        computed = copied is not None
     evidence = []
     warning = ""
     if not computed:
@@ -272,7 +277,10 @@ def _solve(question, notes, session, compare, share, facts, web, review,
         else:
             trace.append("Skipped comparison to preserve answer budget")
     path, signals = strategy(question, remaining(), mode)
-    if exact is not None:
+    if copied is not None:
+        result.update(answer=copied, route="Literal JSON", format_valid=True,
+                      check="Copied explicit values from this question. Source accuracy unverified.")
+    elif exact is not None:
         result.update(answer=exact, route="Calculator", check=(
             "Computed with exact fractions." if rational else "Computed with exact decimal operations"))
     elif linear is not None:

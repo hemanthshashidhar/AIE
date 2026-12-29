@@ -5,7 +5,7 @@ from random import Random
 from types import SimpleNamespace
 
 from engine import solve
-from policy import infer
+from policy import infer, constrained
 
 FENCE = chr(96)*3
 
@@ -55,11 +55,19 @@ def evaluate():
     """Compare the same validator with and without fence normalization."""
     counts = Counter()
     wrong_but_valid = Counter()
+    local = Counter()
     for kind, request, expected, first, second in fixtures():
         errors = infer(request).errors
         control = second if errors(first) else first
         replay = Playback(first, second)
-        result = solve(request, session=replay, max_calls=2)
+        # Preserve the former format-only arm even when routing now bypasses it.
+        text, issues = constrained(request, infer(request), lambda p: replay.ask(p).answer, 2)
+        result = dict(answer=text, calls=2-replay.remaining, format_valid=not issues)
+        current = solve(request, session=Playback(first, second), max_calls=2)
+        hit = current["answer"] == expected
+        local.update(exact=hit, calls=current["calls"], selected=current["route"]=="Literal JSON",
+                     wins=hit and text!=expected, losses=not hit and text==expected,
+                     valid_but_wrong=bool(current.get("format_valid")) and not hit)
         # Exact target text was fixed independently of the validator.
         a, b = control == expected, result["answer"] == expected
         counts.update(dict(pairs=1, raw_exact=int(first==expected),
@@ -69,7 +77,7 @@ def evaluate():
                            invalid_final=int(not result["format_valid"])))
         if result["format_valid"] and not b:
             wrong_but_valid[kind] += 1
-    return dict(mode="synthetic", **counts, valid_but_wrong=dict(wrong_but_valid))
+    return dict(mode="synthetic", **counts, literal_route=dict(local), valid_but_wrong=dict(wrong_but_valid))
 
 
 if __name__ == "__main__":

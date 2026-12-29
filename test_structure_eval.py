@@ -15,6 +15,8 @@ class Replay(TestCase):
         self.assertEqual(report["control_calls"]-report["enhanced_calls"],150)
         self.assertEqual(report["valid_but_wrong"],{"wrong_value":75})
         self.assertEqual(report["invalid_final"],75)
+        self.assertEqual(report["literal_route"], dict(exact=600, calls=0, selected=600,
+                                                        wins=150, losses=0, valid_but_wrong=0))
 
     def test_repeatable(self):
         self.assertEqual(list(fixtures()),list(fixtures()))

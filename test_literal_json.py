@@ -32,3 +32,29 @@ class Projection(unittest.TestCase):
                   "In order, use 5 followed by 3. Return a JSON array of 2 integers. Sort them.",
                   "In order, use 2 followed by 007. Return a JSON array of 2 integers."]:
             self.assertIsNone(project(q), q)
+
+class Routing(unittest.TestCase):
+    q = "Color is red. Amount is 12. Return JSON with only keys color and amount."
+
+    def test_local_even_when_live_session_exists(self):
+        from engine import solve
+        from test_policy import session
+        s = session("unused")
+        result = solve(self.q, session=s, review=True, turns=[dict(question="old", answer="private")])
+        self.assertEqual(result["route"], "Literal JSON")
+        self.assertEqual(result["calls"], 0)
+        self.assertEqual(result["context_positions"], [])
+        self.assertFalse(result["context_eligible"])
+        s.ask.assert_not_called()
+
+    def test_source_priority_and_fallback(self):
+        from engine import solve
+        from test_policy import session
+        from unittest.mock import patch
+        with patch("engine.research", return_value=[]):
+            for options in [dict(notes="Color is blue"), dict(facts={"color":"blue"}),
+                            dict(web=True), dict(mode="math")]:
+                self.assertNotEqual(solve(self.q, **options)["route"], "Literal JSON")
+        r = solve(self.q + " Add one to the amount.", session=session('{"color":"red","amount":13}'))
+        self.assertEqual(r["route"], "Format check")
+        self.assertEqual(r["calls"], 1)
