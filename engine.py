@@ -4,7 +4,7 @@ import json
 from collections import Counter
 from contextlib import nullcontext
 from datetime import date
-from evidence import conflict, directive, extract_fields
+from evidence import conflict, directive, extract_fields, verify_record
 from intent import missing_input, summary_requested
 from excerpts import highlights
 from conversation import fits_exchange, select_context
@@ -133,6 +133,17 @@ def _solve(question, notes, session, compare, share, facts, web, review,
         except ValueError as exc:
             answer, detail, route = str(exc), "No result computed", "Check CSV query"
         return local_result(route, answer, detail, trace=["Local CSV", route])
+    verify = re.match(r"\s*verify\s+json\s*:", question, re.I)
+    if verify:
+        try:
+            values, docs, changes = verify_record(question[verify.end():], notes)
+        except ValueError as exc:
+            return local_result("Clarify", str(exc), "Record unverified. No partial record returned.")
+        status = ("Replaced from notes · " + ", ".join(changes) if changes
+                  else "All submitted values match the notes.")
+        return local_result("Record verification", json.dumps(values, ensure_ascii=False),
+                            status + " Source accuracy unverified.", sources=docs, fields=values,
+                            record_matches=not changes, changed_fields=changes, format_valid=True)
     if question.strip().casefold().startswith("fields:"):
         try:
             values, docs = extract_fields(question.strip()[7:], notes)

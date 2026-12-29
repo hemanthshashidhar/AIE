@@ -106,3 +106,18 @@ def extract_fields(specification, notes, today=None):
         values[label] = value
         docs.append(dict(doc, field=label))
     return values, docs
+
+
+def verify_record(candidate, notes, today=None):
+    """Compare only submitted string fields with a complete unambiguous note record."""
+    import json
+    from policy import Contract
+    if Contract("object").errors(candidate):
+        raise ValueError("Provide one strict JSON object without duplicate keys.")
+    record = json.loads(candidate)
+    if (not record or any(not isinstance(value, str) for value in record.values())
+            or any("," in name or name != " ".join(name.split()) for name in record)):
+        raise ValueError("Use simple field names without commas and JSON string values.")
+    expected, docs = extract_fields(", ".join(record), notes, today)
+    differences = [key for key in expected if record[key] != expected[key]]
+    return expected, docs, differences
