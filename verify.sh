@@ -12,6 +12,7 @@ fi
 "$python_bin" -S doctor.py
 "$python_bin" -S structure_eval.py
 "$python_bin" -S literal_eval.py
+"$python_bin" -S record_eval.py
 "$python_bin" -S transfer.py
 "$python_bin" -S context_eval.py
 "$python_bin" -S context_updates.py

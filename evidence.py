@@ -82,7 +82,44 @@ def field_records(keys, notes, facts, today):
     return records
 
 
-def extract_fields(specification, notes, today=None):
+RECORD_ID = r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}"
+_HEADER = re.compile(r"\[record[ \t]+(" + RECORD_ID + r")\]", re.I | re.ASCII)
+
+
+def _record_notes(notes, record_id):
+    """Retain source line numbers. Never search another record for missing fields."""
+    if record_id is not None and not re.fullmatch(RECORD_ID, record_id):
+        raise ValueError("Invalid record ID.")
+    lines = notes.splitlines()
+    selected = []
+    seen = set()
+    active = None
+    for line in lines:
+        text = line.strip()
+        header = _HEADER.fullmatch(text)
+        if header:
+            if record_id is None:
+                raise ValueError("Select a record with fields[ID]: or verify JSON[ID]:")
+            active = header[1]
+            if active in seen:
+                raise ValueError("Duplicate record ID. Use a unique ID for each record.")
+            seen.add(active)
+            selected.append("")
+            continue
+        if re.search(r"\[\s*record\b", text, re.I):
+            raise ValueError("Use a separate [record ID] line for each record.")
+        if record_id is not None:
+            if text and active is None:
+                raise ValueError("Start the notes with a [record ID] header.")
+            if text.startswith("[") and not re.match(r"\[(?:archived\]|until\b)", text, re.I):
+                raise ValueError("Unexpected header. Use [record ID].")
+        selected.append(line if active == record_id else "")
+    if record_id is not None and record_id not in seen:
+        raise ValueError("Record ID not found. Check capitalization.")
+    return "\n".join(selected)
+
+
+def extract_fields(specification, notes, today=None, *, record_id=None):
     """Return an all-or-nothing string record with source lines, never invented values."""
     labels = [" ".join(item.split()) for item in specification.split(",")]
     keys = [label.casefold() for label in labels]
@@ -90,6 +127,7 @@ def extract_fields(specification, notes, today=None):
             or any(not 1 <= len(label) <= 60 or not label.isprintable() or ":" in label or "=" in label
                    for label in labels)):
         raise ValueError("Request 1–12 distinct field names separated by commas.")
+    notes = _record_notes(notes, record_id)
     records = field_records(set(keys), notes, {}, today or date.today())
     missing = [label for label,key in zip(labels,keys) if not records.get(key)]
     conflicts = [label for label,key in zip(labels,keys) if len(records.get(key,{})) > 1]
@@ -108,7 +146,7 @@ def extract_fields(specification, notes, today=None):
     return values, docs
 
 
-def verify_record(candidate, notes, today=None):
+def verify_record(candidate, notes, today=None, *, record_id=None):
     """Compare only submitted string fields with a complete unambiguous note record."""
     import json
     from policy import Contract
@@ -118,6 +156,6 @@ def verify_record(candidate, notes, today=None):
     if (not record or any(not isinstance(value, str) for value in record.values())
             or any("," in name or name != " ".join(name.split()) for name in record)):
         raise ValueError("Use simple field names without commas and JSON string values.")
-    expected, docs = extract_fields(", ".join(record), notes, today)
+    expected, docs = extract_fields(", ".join(record), notes, today, record_id=record_id)
     differences = [key for key in expected if record[key] != expected[key]]
     return expected, docs, differences

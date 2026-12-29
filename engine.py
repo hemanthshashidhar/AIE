@@ -4,7 +4,7 @@ import json
 from collections import Counter
 from contextlib import nullcontext
 from datetime import date
-from evidence import conflict, directive, extract_fields, verify_record
+from evidence import conflict, directive, extract_fields, verify_record, RECORD_ID
 from intent import missing_input, summary_requested
 from excerpts import highlights
 from conversation import fits_exchange, select_context
@@ -133,25 +133,32 @@ def _solve(question, notes, session, compare, share, facts, web, review,
         except ValueError as exc:
             answer, detail, route = str(exc), "No result computed", "Check CSV query"
         return local_result(route, answer, detail, trace=["Local CSV", route])
-    verify = re.match(r"\s*verify\s+json\s*:", question, re.I)
-    if verify:
+    command = re.match(r"\s*(fields|verify\s+json)\s*(?=[:\[])", question, re.I)
+    if command:
+        suffix = question[command.end():]
+        selector = re.match(r"(?:\[(" + RECORD_ID + r")\])?\s*:", suffix)
+        if not selector:
+            return local_result("Clarify", "Use fields[ID]: or verify JSON[ID]:",
+                                "Invalid selector. No record returned.")
+        record_id = selector[1]
+        payload = suffix[selector.end():]
+        extra = {"record_id":record_id} if record_id else {}
         try:
-            values, docs, changes = verify_record(question[verify.end():], notes)
-        except ValueError as exc:
-            return local_result("Clarify", str(exc), "Record unverified. No partial record returned.")
-        status = ("Replaced from notes · " + ", ".join(changes) if changes
-                  else "All submitted values match the notes.")
-        return local_result("Record verification", json.dumps(values, ensure_ascii=False),
-                            status + " Source accuracy unverified.", sources=docs, fields=values,
-                            record_matches=not changes, changed_fields=changes, format_valid=True)
-    if question.strip().casefold().startswith("fields:"):
-        try:
-            values, docs = extract_fields(question.strip()[7:], notes)
+            if command[1].casefold() == "fields":
+                values, docs = extract_fields(payload, notes, record_id=record_id)
+                route = "Field extraction"
+                status = "Literal values copied from notes."
+            else:
+                values, docs, changes = verify_record(payload, notes, record_id=record_id)
+                route = "Record verification"
+                status = ("Replaced from notes · " + ", ".join(changes) if changes
+                          else "All submitted values match the notes.")
+                extra.update(record_matches=not changes, changed_fields=changes)
         except ValueError as exc:
             return local_result("Clarify", str(exc), "No partial record returned. Use key: value lines in notes.")
-        return local_result("Field extraction", json.dumps(values, ensure_ascii=False),
-                            "Literal values copied from notes. Source accuracy unverified.",
-                            sources=docs, fields=values, format_valid=True)
+        return local_result(route, json.dumps(values, ensure_ascii=False),
+                            status + " Source accuracy unverified.", sources=docs,
+                            fields=values, format_valid=True, **extra)
     if question.strip().casefold().startswith("calc:"):
         try:
             steps = calculate_plan(question.strip()[5:])
