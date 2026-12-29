@@ -1,6 +1,6 @@
 # AIE • Adaptive Intelligence Engine
 
-AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.12 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
+AIE combines an optional remote language model with local tools, a request budget and answer checks. It runs on a CPU laptop without downloading model weights. Workbench 0.13 is a research prototype. The local tests exercise the implementation. They do not establish that AIE improves a live model.
 
 [Tracker](AIE_Tracker.md) · [Roadmap](ROADMAP.md) · [Experiment register](EXPERIMENTS.md)
 
@@ -316,6 +316,24 @@ Try **Copy values to JSON** or run either example offline.
 The Literal JSON route copies 1–12 simple declarations or ordered values. Object keys must exactly cover the declarations, ignoring case. Use bare integers of up to 15 digits or single words. Quote multiword strings, keywords and identifiers such as "007". Typed arrays support strings or integers. Input must fit the supported grammar. Extra operations, ambiguity, attached sources, profile lookup, web lookup and math mode bypass this shortcut. Other routes may use a model in live mode. Check the route before relying on the result.
 
 The copy itself uses zero model calls. Explicit raw comparison can still send the question to a provider. The comparison checks key sets, types, array order and values and reports differing field names or zero-based positions. It checks correspondence to the supplied values only.
+
+## Select one record from notes
+
+Choose **Select a record** in the dashboard or paste the following in Reference notes.
+
+    [record A]
+    City: Bengaluru
+    Ticket: 008
+
+    [record B]
+    City: Mysuru
+    Ticket: 007
+
+Ask `fields[B]: city, ticket` to extract just B. Ask `verify JSON[B]: {"city":"Mysuru","ticket":"008"}` to check the ticket. The corrected ticket is `007`, on line 7 of the original notes. The API includes `record_id` and the source lines on success. Run `python3 -S record_eval.py` for the offline diagnostic.
+
+Use one header per record, starting on the first nonblank line. IDs are case-sensitive and contain 1–40 ASCII letters, digits, underscores or hyphens, starting with a letter or digit. Each section lasts until the next header or end of input. Missing IDs, duplicate headers, missing values or conflicting eligible values in the selected record block the result. These commands stay local even with model sharing enabled.
+
+Only the two field commands use these boundaries. Untagged notes are still one record, even across blank lines. Add headers before combining records. General search and summaries can span sections. Record IDs do not provide access control.
 
 ## Verify a JSON record against notes
 

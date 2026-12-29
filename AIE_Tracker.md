@@ -1,6 +1,6 @@
 # Adaptive Intelligence Engine | Project tracker
 
-**29 December 2026 · Checkpoint 20 · Workbench 0.12**
+**29 December 2026 · Checkpoint 21 · Workbench 0.13**
 
 The project owner controls product decisions and spending. Codex maintains the implementation, tests and this record at each working session. Routine technical decisions and evaluation belong to Codex.
 
@@ -61,11 +61,12 @@ The project owner controls product decisions and spending. Codex maintains the i
 | 27 | Date and rate ambiguity | Passed offline | Explicit arithmetic override and parenthesized fractional percentages |
 | 28 | Literal JSON | Passed offline | Explicit values, type-sensitive comparisons, 120 fresh copy and 200 abstention controls |
 | 29 | Note-backed record verification | Passed offline | 100 randomized records, exact line references, blocked missing or conflicting evidence |
+| 30 | Explicit record selection | Passed offline | 300 checks of scoped extraction, verification, ambiguous inputs and flat notes |
 | 04 | Metered API smoke test | Waiting | Requires an allowed API connection, credentials, a chosen endpoint and explicit spend limit. Validate billed usage for one request |
 | 05 | Freeze raw baseline | Queued | Versioned cases, model and provider, settings, actual spend, tokens, latency and failures |
 | 06 | First paired experiment | Queued | Compare prompt-only, fixed checking and selective checking against the baseline |
 
-**Next session** — Read AGENTS.md and compare the checkout with GitHub main. With authorized access, prioritize the pinned free smoke check, verify the journal and confirm remaining quota before the E02 diagnostic. Otherwise evaluate source ambiguity across multiple note records before supporting grouped extraction. Keep general JSON validation labeled as structural. Keep E03 separate from the free endpoint smoke check and verify the 21-attempt budget before any authorized measurement. Keep the held-out split untouched. Do not spend credits or save private content in fixtures.
+**Next session** — Read AGENTS.md and compare the checkout with GitHub main. With authorized access, prioritize the pinned free smoke check, verify the journal and confirm remaining quota before the E02 diagnostic. Otherwise measure whether ordinary passage retrieval loses record context when two records contain similar facts. Keep general JSON validation labeled as structural. Keep E03 separate from the free endpoint smoke check and verify the 21-attempt budget before any authorized measurement. Keep the held-out split untouched. Do not spend credits or save private content in fixtures.
 
 ## Results
 
@@ -148,3 +149,5 @@ After each work session, record the date, changed IDs, tests, spend, unresolved 
 28 December 2026 • Checkpoint 19. Items 25–27, code through 5bbb82b. Clean export passed 320 offline tests, Node dashboard handlers on loopback, CLI examples and all bundled diagnostics. The 24 stale multi-field selections and eight missing selections were eliminated in the 32-case development set. E03 was exercised only with mock replies. No inference, API charges or private sessions. Starlette still warns about the HTTPX test client. Browser layout and live quality remain unmeasured. Next offline action, investigate value-level grounding separately from structural validity. No automatic model promotion.
 
 29 December 2026 • Checkpoint 20. Items 28–29 through edaa541. The original structural replay still accepted 75 incorrect values. Literal JSON now handles the explicit copy subset locally. Added typed raw comparisons, a separate abstention suite and note-backed corrections with line references. Fixed the offline CLI skipping literal routing. Clean export passed 333 tests and the dashboard handler simulation. Starlette issued its HTTPX test client warning. No browser layout check, external inference or spending. Next offline task, measure ambiguity when notes contain multiple records. Keep grouped extraction disabled pending evidence.
+
+29 December 2026 • Checkpoint 21. Item 30 through f294773. Reproduced and fixed cross-record field mixing on marked notes. The release export passed 338 offline tests, the 300-case diagnostic and simulated dashboard handlers. No external model calls or spend. Starlette warns about the HTTPX test client. Full browser layout remains unchecked. Plain notes still count as a single record. Next offline task, evaluate whether record identity should accompany general search snippets.

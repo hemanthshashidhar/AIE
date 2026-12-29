@@ -132,3 +132,9 @@ Run `python -S structure_eval.py`. At 01c1494 the original format-only arm calls
 Run `python -S literal_eval.py`. At 6568943, seed 2912, 120/120 generated records and arrays matched, and the projection declined all 200 controls with conflicts, ambiguous identifiers, missing fields or transformations. These are developer-written checks. Declining the shortcut leaves the normal controller available. An offline CLI integration failure from an empty recall profile was fixed in 3afe599.
 
 At 63afcbf and edaa541 the note checker identified all injected field changes and restored the submitted keys from note lines in 100 seeded trials. Conflicting, absent, invalid and excluded fields returned no partial result. The local dashboard exercised both correction and conflict paths with sharing, comparison and lookup enabled. No live provider calls, measured savings or general fact-checking claim.
+
+## Record isolation • 29 December 2026
+
+Run `python3 -S record_eval.py`. At a26c0de the diagnostic generated 25 synthetic examples across six conditions and two commands per condition. The previous controller combined fields from separate labeled records in all 50 split cases. It passed 50 flat controls and 50 unselected conflict checks. The other 150 requests used unsupported selector syntax and failed their new acceptance criteria.
+
+At 2dbfc40 all 300 checks passed. For a positive case the fields and parsed JSON must equal the expected record. Negative cases require clarification without fields or sources. Additional tests cover original line numbers, malformed selectors, archived and expired values, and disabled sharing. This is a deterministic software regression test. It measures neither general factual accuracy nor live model performance. Only explicit record headers establish boundaries for the two supported commands.
