@@ -69,3 +69,27 @@ class Pairs(unittest.TestCase):
     def test_skipped_comparison_has_no_pair(self):
         for kwargs in ({}, {"compare":True, "max_calls":1}, {"max_calls":0}):
             self.assertNotIn("comparison", solve("Explain this concept", session=session("ok"), **kwargs))
+
+    def test_literal_comparison_is_type_sensitive(self):
+        q = "Room is A. Count is 1. Return JSON with only keys room and count."
+        for raw, outcome, diff in [
+            ('{"count":1,"room":"A"}', "same_values", []),
+            ('{"count":true,"room":"A"}', "different_values", ["count"]),
+            ('{"count":1.0,"room":"A"}', "different_values", ["count"]),
+            ('{"count":2,"room":"PRIVATE"}', "different_values", ["room","count"]),
+            ('{"count":1,"count":1,"room":"A"}', "invalid_json", []),
+            ('{"count":1}', "different_shape", []), ("null", "different_shape", []),
+            ("NaN", "invalid_json", []),
+        ]:
+            result = solve(q, compare=True, session=session(raw), max_calls=1)
+            pair = result["comparison"]
+            self.assertEqual(pair["outcome"], outcome)
+            self.assertEqual(pair["differences"], diff)
+            self.assertNotIn("PRIVATE", json.dumps(pair))
+            self.assertEqual(pair["enhanced"]["calls"], 0)
+
+    def test_literal_array_order(self):
+        q = "In order, use 8 followed by 2. Return a JSON array of 2 integers."
+        pair = solve(q, compare=True, session=session("[2,8]"))["comparison"]
+        self.assertEqual(pair["differences"], [0,1])
+        self.assertEqual(pair["scope"], "literal_json")

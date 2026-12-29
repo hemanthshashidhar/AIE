@@ -28,6 +28,14 @@ def compare_answers(result, validator=None):
     pair = dict(raw=baseline, enhanced=enhanced, outcome="ungraded", scope="none")
     if baseline["truncated"] or enhanced["truncated"]:
         pair["detail"] = "Output limit reached. Comparison withheld."
+    elif result["route"] == "Literal JSON":
+        from literal_json import compare_copy
+        outcome, changed = compare_copy(answer, raw)
+        detail = "Compared against literals in the question. Object key order is ignored."
+        if changed:
+            label = "Zero-based indexes" if isinstance(changed[0], int) else "Fields"
+            detail = label + " with different types or values · " + ", ".join(map(str, changed))
+        pair.update(scope="literal_json", outcome=outcome, differences=changed, detail=detail)
     elif validator:
         baseline["passed"] = not validator.errors(raw)
         enhanced["passed"] = not validator.errors(answer)

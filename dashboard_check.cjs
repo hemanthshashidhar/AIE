@@ -103,6 +103,13 @@ async function main() {
   assert.equal((await ask("6 packs with 8 items each")).answer,"48");
   assert.match(el("breakdown").textContent,/s0 = n0 × n1 = 48/);
   assert.equal(el("turnList").textContent,"");
+  el("copyDemo").onclick();
+  const localCopy=await ask(el("q").value);
+  assert.equal(localCopy.calls,0);
+  assert.deepEqual(JSON.parse(localCopy.answer),{city:"Mysuru",ticket:"007",count:2});
+  el("compare").checked=true;
+  await ask(el("q").value);
+  assert.match(el("pairOutcome").textContent,/failed strict JSON/);
   el("fieldsDemo").onclick();
   const record=await ask(el("q").value);
   assert.equal(record.fields.ticket,"007");

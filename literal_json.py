@@ -75,3 +75,23 @@ def project(question):
         return None
     answer = json.dumps(data, ensure_ascii=False)
     return None if spec.errors(answer) else answer
+
+
+def compare_copy(reference, candidate):
+    """Compare flat JSON by type and value, without exposing candidate values."""
+    from policy import Contract
+    if Contract("json").errors(candidate):
+        return "invalid_json", []
+    expected, actual = json.loads(reference), json.loads(candidate)
+    if type(actual) is not type(expected):
+        return "different_shape", []
+    if isinstance(expected, list):
+        if len(actual) != len(expected):
+            return "different_shape", []
+        keys = range(len(expected))
+    else:
+        if expected.keys() != actual.keys():
+            return "different_shape", []
+        keys = expected.keys()
+    changed = [k for k in keys if type(expected[k]) is not type(actual[k]) or expected[k] != actual[k]]
+    return ("different_values" if changed else "same_values"), changed
