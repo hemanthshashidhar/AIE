@@ -58,3 +58,13 @@ class Routing(unittest.TestCase):
         r = solve(self.q + " Add one to the amount.", session=session('{"color":"red","amount":13}'))
         self.assertEqual(r["route"], "Format check")
         self.assertEqual(r["calls"], 1)
+
+    def test_copy_and_abstention_controls(self):
+        from literal_eval import evaluate
+        from unittest.mock import patch
+        with patch("socket.socket.connect", side_effect=AssertionError("Network")):
+            report = evaluate()
+        self.assertEqual(len(report), 8)
+        for group, stats in report.items():
+            label = "exact" if group in {"record","strings","integers"} else "abstained"
+            self.assertEqual(stats, {label:40}, group)
