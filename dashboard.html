@@ -31,7 +31,7 @@ td:first-child,th:first-child{text-align:left;color:#83e3c0}
 </style>
 <main><header><strong>AIE <small>/ Workbench</small></strong><b id="mode">SESSION_MODE</b></header>
 <h1>Test an answer.</h1><p id="intro">Try exact arithmetic, equations, memory or text search. Use the examples below to start.</p>
-<div class="row"><button id="math">Calculate a percentage</button><button id="chain">Plan a budget</button><button id="linear">Solve an equation</button><button id="doc">Find evidence in notes</button><button id="copyDemo">Copy values to JSON</button><button id="fieldsDemo">Extract fields</button><button id="verifyDemo">Verify a JSON record</button><button id="csvDemo">Compare stipends</button><button id="reset">Clear</button></div>
+<div class="row"><button id="math">Calculate a percentage</button><button id="chain">Plan a budget</button><button id="linear">Solve an equation</button><button id="doc">Find evidence in notes</button><button id="copyDemo">Copy values to JSON</button><button id="fieldsDemo">Extract fields</button><button id="verifyDemo">Verify a JSON record</button><button id="recordDemo">Select a record</button><button id="csvDemo">Compare stipends</button><button id="reset">Clear</button></div>
 <div class="grid"><section><b>01 / Request</b>
 <textarea id="q" aria-label="Question" maxlength="4000">17.5% of 847293 × 36</textarea>
 <details id="csvPanel"><summary>Analyze a CSV locally</summary>
@@ -230,6 +230,11 @@ $("copyDemo").onclick=()=>{
  clear();$("reason").value="adaptive";
  $("q").value='City is Mysuru. Ticket is "007". Count is 2. Return JSON with only keys city, ticket and count.';
 };
+$("recordDemo").onclick=()=>{
+ clear();$("details").open=true;
+ $("notes").value="[record A]\nCity: Bengaluru\nTicket: 008\n\n[record B]\nCity: Mysuru\nTicket: 007";
+ $("q").value='verify JSON[B]: {"city":"Mysuru","ticket":"008"}';
+};
 $("verifyDemo").onclick=()=>{
  clear();$("details").open=true;
  $("notes").value="City: Mysuru\nTicket: 007\nDeparture: 08:15";
@@ -284,6 +289,7 @@ ticket=r.ticket;$("votes").hidden=!ticket;
 $("route").textContent=r.trace.join(" → ");
 const details=[];
 if(r.tasks?.length)details.push("Checklist",...r.tasks.map(t=>"• "+t));
+if(r.record_id)details.push("Record · "+r.record_id);
 if(r.fields)for(const source of r.sources){
  const status=r.changed_fields?(r.changed_fields.includes(source.field)?" · corrected":" · matched"):"";
  details.push(source.field+" · "+source.label+status);

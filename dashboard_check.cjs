@@ -123,6 +123,15 @@ async function main() {
   el("notes").value+="\nTicket: 123";
   assert.equal((await ask(el("q").value)).route,"Clarify");
   assert.equal(el("breakdown").textContent,"");
+  el("recordDemo").onclick();
+  const scoped=await ask(el("q").value);
+  assert.equal(scoped.record_id,"B");
+  assert.equal(scoped.fields.ticket,"007");
+  assert.match(el("breakdown").textContent,/Record · B/);
+  assert.match(el("breakdown").textContent,/ticket · Line 7 · corrected/);
+  assert.equal((await ask("fields[A]: ticket")).fields.ticket,"008");
+  assert.equal((await ask("fields: ticket")).route,"Clarify");
+  assert.equal(el("breakdown").textContent,"");
   el("fieldsDemo").onclick();
   const record=await ask(el("q").value);
   assert.equal(record.fields.ticket,"007");
